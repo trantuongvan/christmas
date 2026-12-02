@@ -1,0 +1,115 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-obsidian: #07080d;
+  --ink-ivory: #faf3e6;
+  --accent-gold: #d9a44e;
+  --accent-gold-bright: #f4d08a;
+  --border-gold: rgba(244, 208, 138, 0.35);
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-obsidian);
+    color: var(--ink-ivory);
+    font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--accent-gold-bright);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn-gold-primary {
+    background: linear-gradient(90deg, #e2b35b 0%, #fff0c4 50%, #d9a44e 100%);
+    color: #1e1205;
+    border: 1px solid #fff2cf;
+    box-shadow: 0 8px 30px rgba(244, 208, 138, 0.28);
+    transition:
+      transform 180ms var(--ease-out-expo),
+      box-shadow 180ms var(--ease-out-expo),
+      filter 180ms ease;
+  }
+
+  .btn-gold-primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 36px rgba(244, 208, 138, 0.38);
+  }
+
+  .btn-gold-primary:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .btn-gold-primary:disabled {
+    opacity: 0.72;
+    cursor: default;
+  }
+
+  .btn-surface-secondary {
+    border: 1px solid #5e4432;
+    background: rgba(38, 24, 30, 0.92);
+    color: #ffe8b8;
+    transition:
+      transform 180ms var(--ease-out-expo),
+      border-color 180ms ease,
+      background-color 180ms ease;
+  }
+
+  .btn-surface-secondary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    border-color: var(--accent-gold-bright);
+    background: rgba(54, 34, 41, 0.96);
+  }
+
+  .btn-surface-secondary:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(15, 22, 20, 0.4);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(244, 208, 138, 0.35);
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
