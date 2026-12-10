@@ -63,7 +63,7 @@ export const SantaChibiPuppet: React.FC<SantaChibiPuppetProps> = ({
     if (isWalking) {
       const timer = window.setInterval(() => {
         setFrameIdx((prev) => (prev + 1) % WALK_GIFT_FRAMES.length);
-      }, 135);
+      }, pose === 'walking-out' ? 172 : 145);
       return () => window.clearInterval(timer);
     }
 
@@ -194,11 +194,11 @@ export const SantaChibiPuppet: React.FC<SantaChibiPuppetProps> = ({
         className="relative w-full h-full"
         animate={{
           scaleX: facing === 'left' ? -1 : 1,
-          y: isWalking ? (frameIdx % 2 === 1 ? -4 : 0) : isPlacing ? 2 : 0,
+          y: isWalking ? (frameIdx % 2 === 1 ? -2.5 : 0) : isPlacing ? 2 : 0,
           rotate: isWaving ? (frameIdx === 1 ? 1.5 : -1) : 0,
         }}
         transition={{
-          scaleX: { duration: 0.2 },
+          scaleX: { duration: 0 },
           y: { duration: 0.12, ease: 'easeOut' },
           rotate: { duration: 0.22, ease: 'easeInOut' },
         }}

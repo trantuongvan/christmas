@@ -189,9 +189,9 @@ export const GIFTS: GiftItem[] = [
 ];
 
 export const REAL_WORLD_BRIDGE = {
-  headline: '👀 Bây giờ... ngẩng đầu lên và nhìn em đi!',
-  subtext: 'Món quà thật đang nằm ngay trên tay em rồi nè ❤️',
-  ctaBadge: 'Nhận quà ngoài đời 🎁',
+  headline: 'Bây giờ... ngẩng đầu lên và nhìn em đi.',
+  subtext: 'Món quà thật đang nằm ngay trên tay em rồi nè.',
+  ctaBadge: 'Món quà ngoài đời đang chờ anh',
 };
 
 export function resolveFixedGift(): GiftItem {

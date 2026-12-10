@@ -46,7 +46,7 @@ export const PhoneHomeIndicator: React.FC<PhoneHomeIndicatorProps> = ({
 interface ActProgressFooterProps {
   activeStep: 1 | 2 | 3 | 4 | 5 | 6 | 7;
   label: string;
-  hint: string;
+  hint?: string;
   inactiveDotClass: string;
   textClass: string;
   labelClass?: string;
@@ -60,20 +60,21 @@ export const ActProgressFooter: React.FC<ActProgressFooterProps> = ({
   textClass,
   labelClass = 'text-[#FFF6E5]',
 }) => (
-  <div className={`flex items-center justify-center lg:justify-between text-[12px] gap-3 flex-wrap ${textClass}`}>
-    <div className="flex items-center gap-[8px]">
+  <footer className={`act-progress flex items-center justify-between text-[12px] gap-3 flex-wrap ${textClass}`}>
+    <div className="flex items-center gap-[6px]" aria-label={`Chương ${activeStep} trên 7`}>
       {[1, 2, 3, 4, 5, 6, 7].map((step) => (
         <span
           key={step}
-          className={`h-[4px] rounded-full inline-block ${
-            step === activeStep ? 'w-[24px] bg-[#F4D08A]' : `w-[6px] ${inactiveDotClass}`
+          aria-hidden="true"
+          className={`h-[3px] rounded-full inline-block transition-all ${
+            step === activeStep ? 'w-[22px] bg-[#F4D08A]' : `w-[6px] ${inactiveDotClass}`
           }`}
         />
       ))}
-      <span className={`ml-[8px] font-medium ${labelClass}`}>{label}</span>
+      <span className={`ml-[8px] font-medium tracking-[0.02em] ${labelClass}`}>{label}</span>
     </div>
-    <div>{hint}</div>
-  </div>
+    {hint ? <div className="text-[#9E9AA8]/80">{hint}</div> : null}
+  </footer>
 );
 
 export function getScreenRootClass({
@@ -81,7 +82,7 @@ export function getScreenRootClass({
   staticMode = false,
   showDeviceChrome = false,
   hasPreviewBar = false,
-  mobilePadClass = 'px-[18px] py-[12px]',
+  mobilePadClass = 'px-[20px] py-[16px]',
   desktopPadYClass = 'xl:px-[64px] pt-6 xl:pt-8',
   allowMobileOverflowY = true,
 }: {
@@ -104,7 +105,7 @@ export function getScreenRootClass({
     }
     return `relative w-full min-h-[100dvh] flex flex-col justify-between ${
       allowMobileOverflowY ? 'overflow-y-auto ' : ''
-    }overflow-x-hidden px-4 pt-4 ${hasPreviewBar ? 'pb-[84px]' : 'pb-6'}`;
+    }overflow-x-hidden px-5 pt-5 ${hasPreviewBar ? 'pb-[84px]' : 'pb-6'}`;
   }
 
   if (staticMode) {

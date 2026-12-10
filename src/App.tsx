@@ -51,7 +51,7 @@ const StageFallback: React.FC = () => (
 export default function App() {
   const params = useMemo(() => new URLSearchParams(window.location.search), []);
   const figmaSheet = params.get('figma-sheet');
-  const isLiveMode = params.get('mode') === 'live';
+  const isPreviewMode = params.get('mode') === 'preview';
 
   const [activeAct, setActiveAct] = useState<ActId>('01');
   const [viewportWidth, setViewportWidth] = useState<number>(() =>
@@ -59,6 +59,10 @@ export default function App() {
   );
   const [deviceMode, setDeviceMode] = useState<PreviewDeviceMode>('auto');
   const [wonGift, setWonGift] = useState<GiftItem>(() => resolveFixedGift());
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [activeAct]);
 
   const [memories, setMemories] = useState<MemoryEntry[]>(() => {
     try {
@@ -132,7 +136,7 @@ export default function App() {
     deviceMode === 'mobile' || (deviceMode === 'auto' && isRealNarrowViewport);
   const isPhoneSimulator = !isRealNarrowViewport && deviceMode === 'mobile';
   const showDeviceChrome = isPhoneSimulator;
-  const hasPreviewBar = !isLiveMode && !isPhoneSimulator;
+  const hasPreviewBar = isPreviewMode && !isPhoneSimulator;
 
   const renderAct = () => {
     switch (activeAct) {
@@ -217,7 +221,7 @@ export default function App() {
         {isPhoneSimulator ? (
           <div className="min-h-[100dvh] w-full py-[14px] pb-[76px] px-[12px] flex items-center justify-center">
             <div className="w-[min(390px,calc(100vw-24px))] h-[min(844px,calc(100dvh-100px))] rounded-[42px] border-[3px] border-[#2C3140] overflow-hidden shadow-2xl relative bg-[#060B18]">
-              <AnimatePresence mode="wait">
+              <AnimatePresence initial={false} mode="wait">
                 <motion.div
                   key={activeAct}
                   initial={{ opacity: 0 }}
@@ -233,7 +237,7 @@ export default function App() {
           </div>
         ) : (
           <div className="w-full min-h-[100dvh] overflow-x-hidden relative">
-            <AnimatePresence mode="wait">
+            <AnimatePresence initial={false} mode="wait">
               <motion.div
                 key={activeAct}
                 initial={{ opacity: 0 }}
@@ -248,7 +252,7 @@ export default function App() {
           </div>
         )}
 
-        {!isLiveMode && (
+        {isPreviewMode && (
           <PreviewShell
             activeAct={activeAct}
             onSelectAct={setActiveAct}

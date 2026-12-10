@@ -13,13 +13,13 @@ interface PreviewShellProps {
 }
 
 const ACTS: { id: ActId; label: string }[] = [
-  { id: '01', label: '01 Cửa' },
-  { id: '02', label: '02 Quiz' },
-  { id: '03', label: '03 Thư' },
-  { id: '04', label: '04 Chuỗi' },
-  { id: '05', label: '05 Quay' },
-  { id: '06', label: '06 Mở' },
-  { id: '07', label: '07 Quà' },
+  { id: '01', label: 'Cửa' },
+  { id: '02', label: 'Đố' },
+  { id: '03', label: 'Thư' },
+  { id: '04', label: 'Cây' },
+  { id: '05', label: 'Quay' },
+  { id: '06', label: 'Mở' },
+  { id: '07', label: 'Quà' },
 ];
 
 export const PreviewShell: React.FC<PreviewShellProps> = ({
@@ -33,7 +33,7 @@ export const PreviewShell: React.FC<PreviewShellProps> = ({
   return (
     <nav
       aria-label="Thanh chuyển cảnh xem trước"
-      className="no-scrollbar fixed bottom-[10px] left-1/2 -translate-x-1/2 z-50 px-[10px] py-[6px] rounded-full border border-[#3B3326] bg-[#0B0D14]/92 shadow-2xl flex items-center gap-[6px] sm:gap-[8px] backdrop-blur-md max-w-[calc(100vw-16px)] overflow-x-auto"
+      className="no-scrollbar fixed bottom-[10px] left-1/2 -translate-x-1/2 z-50 px-[10px] py-[5px] rounded-full border border-[#2A2622] bg-[#0B0D14]/78 shadow-xl flex items-center gap-[5px] sm:gap-[7px] backdrop-blur-md max-w-[calc(100vw-16px)] overflow-x-auto"
     >
       {!isNarrowViewport && (
         <div className="flex items-center gap-[3px] pr-[8px] border-r border-[#262B3D] shrink-0">
@@ -68,6 +68,7 @@ export const PreviewShell: React.FC<PreviewShellProps> = ({
             <button
               key={act.id}
               type="button"
+              aria-label={`Chương ${act.id} · ${act.label}`}
               aria-current={isCurrent ? 'page' : undefined}
               onClick={() => onSelectAct(act.id)}
               className={`min-h-[30px] px-[9px] py-[4px] rounded-full text-[11px] font-medium cursor-pointer whitespace-nowrap transition-colors ${
@@ -76,7 +77,7 @@ export const PreviewShell: React.FC<PreviewShellProps> = ({
                   : 'text-[#9EA6B8] hover:text-[#FFF6E5]'
               }`}
             >
-              {act.label}
+              {!isNarrowViewport && `${act.id} `}{act.label}
             </button>
           );
         })}

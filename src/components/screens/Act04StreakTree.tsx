@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { MemoryEntry, ScreenCommonProps } from '../../types/christmas';
-import { SantaChibiPuppet, SantaPose } from '../animations/SantaChibiPuppet';
+import { SantaChibiPuppet } from '../animations/SantaChibiPuppet';
 import {
   LuxuryChristmasTree3D,
   TreeScreenAnchors,
@@ -44,23 +44,36 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
   const [treeStage, setTreeStage] = useState<TreeSequenceStage>(
     initialTreeStage === 'santa-delivered' ? 'gift-ready' : 'ready'
   );
-  const [boxPlaced, setBoxPlaced] = useState<boolean>(
-    initialTreeStage === 'santa-delivered'
-  );
+  const reduceMotion = useReducedMotion();
+  const treeStageRef = useRef<HTMLDivElement>(null);
+  const santaActorRef = useRef<HTMLDivElement>(null);
+  const [entranceInset, setEntranceInset] = useState(0);
+  const [exitDistance, setExitDistance] = useState(0);
   const [giftHovered, setGiftHovered] = useState(false);
   const [anchors, setAnchors] = useState<TreeScreenAnchors | null>(null);
   const [drawerYear, setDrawerYear] = useState<number | null>(initialOpenMemoryYear);
   const [editMode, setEditMode] = useState(false);
-  const timersRef = useRef<number[]>([]);
-
-  const clearSequenceTimers = () => {
-    timersRef.current.forEach((id) => window.clearTimeout(id));
-    timersRef.current = [];
-  };
-
   useEffect(() => {
-    return () => clearSequenceTimers();
-  }, []);
+    const next = {
+      igniting: { stage: 'walking-in', pause: 480 },
+      placing: { stage: 'waving', pause: 280 },
+      waving: { stage: 'walking-out', pause: 520 },
+    } as const;
+    if (treeStage !== 'igniting' && treeStage !== 'placing' && treeStage !== 'waving') return;
+
+    const { stage, pause } = next[treeStage];
+    const timer = window.setTimeout(() => {
+      if (stage === 'walking-out') {
+        const actor = santaActorRef.current;
+        const screen = actor?.closest('[data-scene="tree"]');
+        if (actor && screen) {
+          setExitDistance(actor.getBoundingClientRect().right - screen.getBoundingClientRect().left + 12);
+        }
+      }
+      setTreeStage(stage);
+    }, pause);
+    return () => window.clearTimeout(timer);
+  }, [treeStage]);
 
   useEffect(() => {
     if (drawerYear === null || staticMode) return;
@@ -86,11 +99,8 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
   const [formImage, setFormImage] = useState('');
 
   const lit2026 = treeStage !== 'ready';
-  const deliveryActive =
-    treeStage === 'igniting' ||
-    treeStage === 'walking-in' ||
-    treeStage === 'placing' ||
-    treeStage === 'waving';
+  const deliveryActive = lit2026 && treeStage !== 'gift-ready';
+  const boxPlaced = treeStage === 'waving' || treeStage === 'walking-out' || treeStage === 'gift-ready';
 
   const openYearMemory = (year: number) => {
     if (staticMode) return;
@@ -104,21 +114,13 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
 
   const handleIgnite2026 = () => {
     if (staticMode || (treeStage !== 'ready' && treeStage !== 'gift-ready')) return;
-    clearSequenceTimers();
-    setBoxPlaced(false);
     setGiftHovered(false);
-    setTreeStage('igniting');
-
-    timersRef.current = [
-      window.setTimeout(() => setTreeStage('walking-in'), 1250),
-      window.setTimeout(() => setTreeStage('placing'), 3050),
-      window.setTimeout(() => {
-        setBoxPlaced(true);
-        setTreeStage('waving');
-      }, 3900),
-      window.setTimeout(() => setTreeStage('walking-out'), 5500),
-      window.setTimeout(() => setTreeStage('gift-ready'), 7000),
-    ];
+    const stage = treeStageRef.current;
+    const screen = stage?.closest('[data-scene="tree"]');
+    if (stage && screen) {
+      setEntranceInset(stage.getBoundingClientRect().left - screen.getBoundingClientRect().left);
+    }
+    setTreeStage(reduceMotion ? 'gift-ready' : 'igniting');
   };
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -158,9 +160,6 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
     setEditMode(false);
   };
 
-  const stageBg =
-    'radial-gradient(circle at 50% 42%, rgba(244, 208, 138, 0.22) 0%, rgba(16, 54, 44, 0.88) 42%, rgba(7, 23, 20, 1) 82%), #071714';
-
   // ── 3D WEBGL CHRISTMAS TREE + 360° ROTATION + STUDIO ANIMATED SANTA + DIRECT 3D GIFT CLICK ──
   const renderLuxuryTree = (compact: boolean) => {
     const defaultScalePx = compact ? 44 : 70;
@@ -170,7 +169,6 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
     );
     const santaHeight = Math.round(santaSize * (640 / 560));
 
-    const stopX = anchors?.santaStop.x ?? (compact ? 130 : 260);
     const dropX = anchors?.giftDrop.x ?? (compact ? 188 : 352);
     const floorY = anchors?.floorY ?? (compact ? 290 : 420);
 
@@ -179,22 +177,15 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
       floorY - santaHeight + Math.round(santaHeight * (18 / 640)) + 6
     );
     const placingX = dropX - santaSize * 0.72;
-    const stopLeft = stopX - santaSize * 0.5;
-    const waveLeft = stopLeft - (compact ? 8 : 14);
-    const offscreenLeft = -(santaSize + (compact ? 64 : 130));
-
-    const santaVisible =
-      (staticMode && initialTreeStage === 'santa-delivered') ||
-      treeStage === 'walking-in' ||
-      treeStage === 'placing' ||
-      treeStage === 'waving' ||
-      treeStage === 'walking-out';
-
-    let santaTargetLeft = stopLeft;
-    if (staticMode) santaTargetLeft = waveLeft;
-    else if (treeStage === 'placing') santaTargetLeft = placingX;
-    else if (treeStage === 'waving') santaTargetLeft = waveLeft;
-    else if (treeStage === 'walking-out') santaTargetLeft = offscreenLeft;
+    const entranceDistance = entranceInset + placingX + santaSize + 12;
+    const walkSpeed = compact ? 240 : 390;
+    const walkingIn = treeStage === 'walking-in';
+    const walkingOut = treeStage === 'walking-out';
+    const santaPose = staticMode && initialTreeStage === 'santa-delivered'
+      ? 'waving'
+      : treeStage === 'ready' || treeStage === 'igniting' || treeStage === 'gift-ready'
+        ? null
+        : treeStage;
 
     const stageBoxClass = compact
       ? staticMode || showDeviceChrome
@@ -206,16 +197,9 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
 
     return (
       <div
+        ref={treeStageRef}
         className={`relative mx-auto flex items-center justify-center overflow-visible ${stageBoxClass}`}
       >
-        {/* Subtle 360deg drag cue pill */}
-        {!staticMode && !deliveryActive && (
-          <div className="pointer-events-none absolute top-1 right-1 sm:right-2 z-20 px-2.5 py-1 rounded-full border border-[#386B5B]/70 bg-[#0A221B]/75 backdrop-blur-sm text-[10px] sm:text-[11px] font-medium text-[#BEE8D8]">
-            🔄 Kéo xoay cây 360°
-          </div>
-        )}
-
-        {/* Interactive 360deg Three.js WebGL2 Christmas Tree + Grounded Velvet Skirt + Direct 3D Raycasted Gift */}
         <LuxuryChristmasTree3D
           lit2026={lit2026}
           boxPlaced={boxPlaced}
@@ -293,47 +277,40 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
 
         {/* Studio Multi-Frame Animated Santa Chibi Walking & Stepping Along 3D Tree Floor */}
         <AnimatePresence>
-          {santaVisible && (
+          {santaPose && (
             <motion.div
               key="santa-tree-actor"
-              initial={
-                staticMode
-                  ? { left: waveLeft, opacity: 1 }
-                  : { left: offscreenLeft, opacity: 0 }
-              }
-              animate={{
-                left: santaTargetLeft,
-                opacity: treeStage === 'walking-out' ? [1, 1, 0] : 1,
-              }}
-              exit={{ opacity: 0 }}
+              ref={santaActorRef}
+              data-santa-delivery={santaPose}
+              initial={staticMode ? false : { x: -entranceDistance }}
+              animate={{ x: walkingOut ? -exitDistance : 0 }}
               transition={{
-                left: {
-                  duration:
-                    treeStage === 'walking-in'
-                      ? 1.75
-                      : treeStage === 'walking-out'
-                        ? 1.45
-                        : 0.45,
-                  ease:
-                    treeStage === 'walking-in'
-                      ? [0.22, 1, 0.36, 1]
-                      : 'easeInOut',
+                x: {
+                  duration: Math.max(0.75, (walkingOut ? exitDistance : entranceDistance) / walkSpeed),
+                  ease: walkingOut ? [0.35, 0, 0.6, 0.66] : 'linear',
                 },
-                opacity: {
-                  duration: treeStage === 'walking-out' ? 1.45 : 0.35,
-                },
+              }}
+              onAnimationComplete={() => {
+                if (walkingIn || walkingOut) {
+                  setTreeStage((current) => {
+                    if (walkingIn && current === 'walking-in') return 'placing';
+                    if (walkingOut && current === 'walking-out') return 'gift-ready';
+                    return current;
+                  });
+                }
               }}
               style={{
                 position: 'absolute',
+                left: placingX,
                 top: santaTopY,
                 zIndex: 28,
               }}
               className="pointer-events-none"
             >
               <SantaChibiPuppet
-                pose={staticMode ? 'waving' : (treeStage as SantaPose)}
+                pose={santaPose}
                 carryingGift={!boxPlaced && !staticMode}
-                facing={treeStage === 'walking-out' ? 'left' : 'right'}
+                facing={walkingOut ? 'left' : 'right'}
                 size={santaSize}
               />
             </motion.div>
@@ -366,16 +343,16 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
       >
         <div
           onClick={(e) => e.stopPropagation()}
-          className={`w-full rounded-[24px] border-[1.5px] border-[#D9A44E] overflow-y-auto flex flex-col justify-between my-auto ${
+          className={`w-full rounded-[22px] border border-[rgba(244,208,138,0.3)] overflow-y-auto flex flex-col justify-between my-auto ${
             isMobile
               ? staticMode
                 ? 'h-full p-[16px]'
                 : 'max-h-full max-w-[440px] p-4 sm:p-5 gap-3'
-              : 'max-h-[90dvh] max-w-[780px] p-6 xl:p-[30px]'
+              : 'max-h-[90dvh] max-w-[760px] p-6 xl:p-[30px]'
           }`}
           style={{
             background:
-              'linear-gradient(155deg, rgba(16, 46, 39, 0.98) 0%, rgba(8, 24, 21, 0.99) 100%)',
+              'linear-gradient(155deg, rgba(16, 44, 38, 0.98) 0%, rgba(8, 22, 19, 0.99) 100%)',
             boxShadow: '0 28px 80px rgba(0, 0, 0, 0.65)',
           }}
         >
@@ -389,16 +366,28 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
                   className={`min-h-[34px] px-[12px] py-[5px] rounded-full text-[11.5px] font-semibold border cursor-pointer transition-colors ${
                     activeMemory.year === yr
                       ? 'border-[#F4D08A] bg-[#F4D08A] text-[#1A1205]'
-                      : 'border-[#255C4D] bg-[#0E2B24] text-[#D7EFE6] hover:border-[#7BE0BE]'
+                      : 'border-[rgba(244,208,138,0.2)] bg-[#0E2B24]/80 text-[#D7EFE6] hover:border-[rgba(244,208,138,0.5)]'
                   }`}
                 >
                   {yr}
                 </button>
               ))}
             </div>
-            <span className="text-[10.5px] font-semibold tracking-[0.12em] text-[#7BE0BE] uppercase">
-              KỶ NIỆM NĂM {activeMemory.year}
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="editorial-eyebrow text-[#7BE0BE]">
+                Năm {activeMemory.year}
+              </span>
+              {!staticMode && (
+                <button
+                  type="button"
+                  onClick={closeModal}
+                  aria-label="Đóng kỷ niệm"
+                  className="w-[32px] h-[32px] rounded-full border border-white/15 text-[#DCEEE7] hover:border-[#F4D08A] hover:text-[#FFF6E5] flex items-center justify-center text-[15px] cursor-pointer transition-colors"
+                >
+                  ×
+                </button>
+              )}
+            </div>
           </div>
 
           {editMode && !staticMode ? (
@@ -421,8 +410,8 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
                     {formTitle || activeMemory.title}
                   </div>
                 </div>
-                <label className="mt-[10px] px-[14px] py-[7px] rounded-full border border-[#D9A44E] bg-[#1B332B] text-[#F4D08A] text-[12px] font-semibold cursor-pointer">
-                  📷 Thay ảnh năm {activeMemory.year}
+                <label className="mt-[10px] px-[14px] py-[7px] rounded-full border border-[rgba(244,208,138,0.45)] bg-[#143027] text-[#F4D08A] text-[12px] font-semibold cursor-pointer">
+                  Thay ảnh năm {activeMemory.year}
                   <input
                     type="file"
                     accept="image/*"
@@ -457,9 +446,9 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
                 </div>
                 <button
                   type="submit"
-                  className="w-full py-[10px] rounded-full bg-[#F4D08A] text-[#1C1206] text-[13px] font-bold cursor-pointer"
+                  className="btn-gold-primary w-full py-[10px] rounded-full text-[13px] font-bold cursor-pointer"
                 >
-                  ✓ Lưu lại năm {activeMemory.year}
+                  Lưu lại năm {activeMemory.year}
                 </button>
               </div>
             </form>
@@ -491,7 +480,7 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
               </div>
 
               <div className="flex-1 text-center sm:text-left">
-                <div className="inline-block px-[10px] py-[4px] rounded-full bg-[#1C473B] text-[#A8F0D8] text-[11px] font-semibold mb-[8px]">
+                <div className="editorial-eyebrow text-[#94DFC7] mb-[6px]">
                   {activeMemory.dateLabel} · {activeMemory.location}
                 </div>
                 <h3
@@ -519,16 +508,16 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
                       setFormImage(activeMemory.imageSrc);
                       setEditMode(true);
                     }}
-                    className="min-h-[38px] px-[16px] py-[7px] rounded-full border border-[#458B76] bg-[#14382E] hover:border-[#F4D08A] text-[#F4D08A] text-[12px] font-semibold cursor-pointer transition-colors"
+                    className="min-h-[36px] px-[14px] py-[6px] rounded-full border border-[rgba(244,208,138,0.28)] bg-[#14332A]/75 hover:border-[#F4D08A] text-[#F4D08A] text-[12px] font-medium cursor-pointer transition-colors"
                   >
-                    ✏️ Sửa ảnh &amp; chữ năm {activeMemory.year}
+                    Sửa kỷ niệm {activeMemory.year}
                   </button>
                 )}
               </div>
             </div>
           )}
 
-          <div className="pt-[12px] mt-[10px] border-t border-[#1D473B] flex justify-center sm:justify-end">
+          <div className="pt-[12px] mt-[10px] border-t border-white/[0.08] flex justify-center sm:justify-end">
             <button
               type="button"
               onClick={closeModal}
@@ -556,7 +545,7 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
   // ── MOBILE LAYOUT ───────────────────────────────────────────────────────────
   if (isMobile) {
     return (
-      <div className={rootClass} style={{ background: stageBg }}>
+      <div className={rootClass} data-scene="tree" data-layout={isMobile ? 'compact' : 'wide'}>
         {showDeviceChrome && (
           <PhoneStatusBar
             islandBgClass="bg-[#030A08]"
@@ -565,21 +554,21 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
         )}
 
         <div className="relative z-10 w-full max-w-[440px] mx-auto flex-1 flex flex-col justify-between gap-2">
-          <div className="flex items-center justify-between gap-2 mt-[4px] flex-wrap">
-            <span className="text-[10px] sm:text-[10.5px] font-semibold tracking-[0.14em] text-[#7BE0BE]">
-              04 / 07 · CÂY THÔNG 3D PHA LÊ
+          <div className="flex items-center justify-between gap-2 mt-[4px]">
+            <span className="editorial-eyebrow text-[#7BE0BE]">
+              04 / 07 · Cây thông
             </span>
-            <span className="px-[10px] py-[4px] rounded-full border border-[#6E5629] bg-[#1C2115] text-[10px] font-bold text-[#F4D08A]">
+            <span className="text-[11px] font-medium text-[#F4D08A]/90">
               Chuỗi {lit2026 ? 4 : 3} mùa
             </span>
           </div>
 
           <div className="text-center mt-[2px]">
-            <h1 className="font-serif text-[21px] sm:text-[23px] leading-[1.18] font-semibold text-[#FFF6E5]">
+            <h1 className="scene-title font-serif text-[21px] sm:text-[23px] leading-[1.18] font-semibold text-[#FFF6E5]">
               Cây Thông <span className="italic text-[#F4D08A]">2023 → 2026</span>
             </h1>
-            <p className="text-[11px] sm:text-[11.5px] text-[#A8D6C6] mt-[2px]">
-              Chạm quả cầu xem kỷ niệm · Kéo xoay cây 360°
+            <p className="text-[13px] text-[#C3E2D6] mt-2">
+              Kéo xoay 360° · Chạm cầu xem kỷ niệm
             </p>
           </div>
 
@@ -597,10 +586,10 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
                       if (yr === 2026 && !lit2026) handleIgnite2026();
                       else openYearMemory(yr);
                     }}
-                    className={`min-h-[40px] py-[7px] rounded-full border text-[11.5px] font-bold cursor-pointer transition-colors ${
+                    className={`min-h-[44px] py-[6px] rounded-full border text-[13px] font-semibold cursor-pointer transition-colors ${
                       isLit
-                        ? 'border-[#D9A44E] bg-[#16362C] text-[#F4D08A] hover:bg-[#1E473A]'
-                        : 'border-[#F4D08A] bg-[#2D2614] text-[#FFF6E5]'
+                        ? 'border-[rgba(244,208,138,0.34)] bg-[#112A22]/85 text-[#F4D08A] hover:bg-[#193D32]'
+                        : 'border-[rgba(244,208,138,0.55)] bg-[#282012] text-[#FFF6E5]'
                     }`}
                   >
                     {yr}
@@ -618,27 +607,27 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
                 Thắp sáng năm 2026
               </button>
             ) : treeStage === 'gift-ready' ? (
-              <div className="flex items-center justify-center gap-2 py-[4px] flex-wrap text-center">
-                <span className="text-[11.5px] text-[#FFE8B8]">
-                  Chạm trực tiếp vào <strong>hộp quà ngay dưới gốc cây</strong> để mở!
-                </span>
+              <div className="flex items-center justify-center gap-2.5 py-[4px] flex-wrap text-center">
+                <button type="button" onClick={onNext} className="btn-gold-primary min-h-[44px] rounded-full px-5 text-sm font-bold">
+                  Mở hộp quà dưới cây
+                </button>
                 {!staticMode && (
                   <button
                     type="button"
                     onClick={handleIgnite2026}
-                    className="min-h-[34px] px-3 py-1 rounded-full border border-[#D9A44E]/50 bg-[#14332A] hover:border-[#F4D08A] text-[#F4D08A] text-[10.5px] font-semibold cursor-pointer transition-colors"
+                    className="min-h-[32px] px-3 py-1 rounded-full border border-[rgba(244,208,138,0.28)] bg-[#112A22]/80 hover:border-[#F4D08A] text-[#F4D08A] text-[10.5px] font-medium cursor-pointer transition-colors"
                   >
-                    ↻ Xem lại Santa
+                    ↻ Xem lại
                   </button>
                 )}
               </div>
             ) : (
-              <div className="text-center text-[11.5px] text-[#FFE8B8] py-[4px]">
-                {treeStage === 'igniting' && 'Quả cầu 2026 đang bừng sáng rực rỡ...'}
-                {treeStage === 'walking-in' && 'Cô nàng Santa đang bước lại gần gốc thông...'}
-                {treeStage === 'placing' && 'Đang cúi người đặt hộp quà ngay dưới gốc cây...'}
-                {treeStage === 'waving' && 'Đặt ngay gốc thông rồi nè! Santa đang vẫy tay...'}
-                {treeStage === 'walking-out' && 'Hoàn thành nhiệm vụ! Santa đang rời đi...'}
+              <div className="text-center text-[11.5px] text-[#FFE8B8]/90 py-[4px]">
+                {treeStage === 'igniting' && 'Đang thắp sáng 2026...'}
+                {treeStage === 'walking-in' && 'Santa đang bước lại gần gốc thông...'}
+                {treeStage === 'placing' && 'Đặt hộp quà dưới gốc cây...'}
+                {treeStage === 'waving' && 'Santa đang vẫy tay chào anh...'}
+                {treeStage === 'walking-out' && 'Hoàn thành rồi...'}
               </div>
             )}
 
@@ -655,12 +644,12 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
 
   // ── DESKTOP / WIDE TABLET LAYOUT ────────────────────────────────────────────
   return (
-    <div className={rootClass} style={{ background: stageBg }}>
-      <div className="relative z-10 w-full max-w-[1320px] mx-auto flex-1 flex flex-col justify-between gap-3">
-        <div className="flex items-center justify-center lg:justify-between gap-3 flex-wrap">
-          <div className="inline-flex items-center gap-[10px] px-[14px] py-[6px] rounded-full border border-[#6E5629] bg-[#1C2115] text-[#F4D08A] text-[11.5px] xl:text-[12px] font-bold tracking-[0.12em]">
-            <span>CHUỖI {lit2026 ? 4 : 3} MÙA GIÁNG SINH LIÊN TIẾP · 2023 → 2026</span>
-          </div>
+    <div className={rootClass} data-scene="tree" data-layout={isMobile ? 'compact' : 'wide'}>
+      <div className="relative z-10 w-full max-w-[1280px] mx-auto flex-1 flex flex-col justify-between gap-3">
+        <div className="flex items-center justify-between gap-3 scene-heading flex-wrap">
+          <span className="editorial-eyebrow text-[#F4D08A]">
+            04 / 07 · Chuỗi {lit2026 ? 4 : 3} mùa 2023 → 2026
+          </span>
 
           <div className="flex items-center gap-[8px] flex-wrap justify-center">
             {[2023, 2024, 2025, 2026].map((yr) => {
@@ -673,10 +662,10 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
                     if (yr === 2026 && !lit2026) handleIgnite2026();
                     else openYearMemory(yr);
                   }}
-                  className={`min-h-[36px] px-[14px] py-[5px] rounded-full border text-[12px] font-bold cursor-pointer transition-colors ${
+                  className={`min-h-[34px] px-[14px] py-[5px] rounded-full border text-[12px] font-semibold cursor-pointer transition-colors ${
                     isLit
-                      ? 'border-[#D9A44E] bg-[#14332A] text-[#F4D08A] hover:bg-[#1C4539]'
-                      : 'border-[#F4D08A] bg-[#2D2614] text-[#FFF6E5] hover:bg-[#3A301A]'
+                      ? 'border-[rgba(244,208,138,0.34)] bg-[#112A22]/85 text-[#F4D08A] hover:bg-[#193D32]'
+                      : 'border-[rgba(244,208,138,0.55)] bg-[#282012] text-[#FFF6E5] hover:bg-[#362B19]'
                   }`}
                 >
                   {yr}
@@ -688,12 +677,12 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
 
         <div className="flex flex-col items-center my-auto w-full">
           <div className="text-center mb-[2px]">
-            <h1 className="font-serif text-[clamp(24px,2.8vw,38px)] leading-[1.15] font-semibold text-[#FFF6E5]">
-              Cây Thông Pha Lê 3D ·{' '}
-              <span className="italic text-[#F4D08A]">Giữ Chuỗi 2023 → 2026</span>
+            <h1 className="scene-title font-serif text-[clamp(24px,2.7vw,36px)] leading-[1.15] font-semibold text-[#FFF6E5]">
+              Cây Thông Pha Lê ·{' '}
+              <span className="italic text-[#F4D08A]">2023 → 2026</span>
             </h1>
-            <p className="text-[12.5px] xl:text-[13.5px] text-[#A8D6C6] mt-[3px]">
-              Kéo xoay tự do 360° để ngắm cây thông · Chạm quả cầu xem kỷ niệm rồi thắp sáng 2026 nha!
+            <p className="text-[14px] text-[#C3E2D6] mt-2">
+              Kéo xoay 360° · Chạm quả cầu để mở kỷ niệm
             </p>
           </div>
 
@@ -709,35 +698,33 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
             </button>
           ) : treeStage === 'gift-ready' ? (
             <div className="mt-[4px] flex items-center justify-center gap-3 flex-wrap text-center">
-              <div className="text-[13px] font-medium text-[#FFE8B8]">
-                Hộp quà đã nằm ngay dưới gốc cây — bấm trực tiếp vào{' '}
-                <strong>hộp quà trên thảm nhung</strong> để mở nhé!
-              </div>
+              <button type="button" onClick={onNext} className="btn-gold-primary min-h-[44px] rounded-full px-6 text-sm font-bold">
+                Mở hộp quà dưới cây
+              </button>
               {!staticMode && (
                 <button
                   type="button"
                   onClick={handleIgnite2026}
-                  className="min-h-[36px] px-3.5 py-1.5 rounded-full border border-[#D9A44E]/55 bg-[#14332A] hover:bg-[#1C4539] hover:border-[#F4D08A] text-[#F4D08A] text-[12px] font-semibold cursor-pointer transition-colors"
+                  className="min-h-[34px] px-3.5 py-1 rounded-full border border-[rgba(244,208,138,0.28)] bg-[#112A22]/80 hover:bg-[#193D32] hover:border-[#F4D08A] text-[#F4D08A] text-[12px] font-medium cursor-pointer transition-colors"
                 >
-                  ↻ Xem lại Santa
+                  ↻ Xem lại
                 </button>
               )}
             </div>
           ) : (
-            <div className="mt-[4px] text-[13px] font-medium text-[#FFE8B8] text-center">
-              {treeStage === 'igniting' && 'Dòng ánh sáng vàng đang xoáy thắp sáng toàn bộ cây thông 3D...'}
-              {treeStage === 'walking-in' && 'Cô nàng Santa Chibi đang bước tới bên gốc cây thông...'}
-              {treeStage === 'placing' && 'Santa đang cúi xuống đặt hộp quà ngay lên thảm nhung dưới gốc thông...'}
-              {treeStage === 'waving' && 'Đặt quà ngay gốc cây rồi! Cô nàng đang nháy mắt vẫy tay chào anh đó...'}
-              {treeStage === 'walking-out' && 'Santa đã hoàn thành nhiệm vụ và đang rời khỏi sân khấu...'}
+            <div className="mt-[4px] text-[13px] font-medium text-[#FFE8B8]/90 text-center">
+              {treeStage === 'igniting' && 'Đang thắp sáng toàn bộ cây thông...'}
+              {treeStage === 'walking-in' && 'Santa đang bước tới gốc thông...'}
+              {treeStage === 'placing' && 'Đang đặt hộp quà dưới gốc cây...'}
+              {treeStage === 'waving' && 'Đặt xong rồi, Santa đang vẫy tay chào anh...'}
+              {treeStage === 'walking-out' && 'Hoàn thành rồi, tới giờ mở quà...'}
             </div>
           )}
         </div>
 
         <ActProgressFooter
           activeStep={4}
-          label="04 / 07 · Cây Thông Pha Lê 3D Giữ Chuỗi"
-          hint="Kéo xoay 360° · Bấm quả cầu xem kỷ niệm · Chạm hộp quà dưới gốc cây để nhận quà"
+          label="04 / 07 · Cây Thông Pha Lê"
           inactiveDotClass="bg-[#1F4A3E]"
           textClass="text-[#88B8A7]"
           labelClass="text-[#F4FFF9]"

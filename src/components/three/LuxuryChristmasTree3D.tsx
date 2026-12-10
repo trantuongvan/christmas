@@ -9,7 +9,6 @@ export interface TreeScreenAnchors {
     visible: boolean;
     depthOpacity: number;
   }>;
-  santaStop: { x: number; y: number };
   giftDrop: { x: number; y: number };
   floorY: number;
   scalePx: number;
@@ -29,16 +28,15 @@ export interface LuxuryChristmasTree3DProps {
 }
 
 const ORB_WORLD_SPECS = [
-  { year: 2023, pos: new THREE.Vector3(-0.14, 4.56, 0.78), radius: 0.22 },
-  { year: 2024, pos: new THREE.Vector3(-0.92, 3.46, 1.12), radius: 0.24 },
-  { year: 2025, pos: new THREE.Vector3(0.95, 2.72, 1.32), radius: 0.24 },
-  { year: 2026, pos: new THREE.Vector3(-0.18, 1.88, 1.56), radius: 0.3 },
+  { year: 2023, pos: new THREE.Vector3(-0.14, 4.92, 0.78), radius: 0.22 },
+  { year: 2024, pos: new THREE.Vector3(-0.92, 3.86, 1.12), radius: 0.24 },
+  { year: 2025, pos: new THREE.Vector3(0.95, 3.16, 1.32), radius: 0.24 },
+  { year: 2026, pos: new THREE.Vector3(-0.18, 2.38, 1.58), radius: 0.3 },
 ];
 
-// Santa walks beside the trunk & places the gift onto the crimson velvet tree skirt
-const SANTA_STOP_WORLD = new THREE.Vector3(-0.68, 0.03, 1.15);
-const GIFT_DROP_WORLD = new THREE.Vector3(0.36, 0.08, 1.04);
-const FLOOR_REF_WORLD = new THREE.Vector3(0, 0.02, 1.12);
+// Santa walks beside the tall trunk & places the gift clearly visible on the crimson velvet tree skirt
+const GIFT_DROP_WORLD = new THREE.Vector3(0.46, 0.09, 1.18);
+const FLOOR_REF_WORLD = new THREE.Vector3(0, 0.02, 1.18);
 const FLOOR_TOP_REF_WORLD = new THREE.Vector3(
   FLOOR_REF_WORLD.x,
   FLOOR_REF_WORLD.y + 1,
@@ -259,15 +257,15 @@ export const LuxuryChristmasTree3D: React.FC<LuxuryChristmasTree3DProps> = ({
     const height = Math.max(container.clientHeight || (compact ? 320 : 480), 220);
     renderer.setSize(width, height, false);
 
-    const lookTarget = new THREE.Vector3(0, 2.75, 0);
-    const baseDist = compact ? 11.8 : 11.1;
+    const lookTarget = new THREE.Vector3(0, 2.92, 0);
+    const baseDist = compact ? 12.2 : 11.5;
     const camera = new THREE.PerspectiveCamera(
       compact ? 37 : 34,
       width / height,
       0.1,
       45
     );
-    camera.position.set(0, 3.05, baseDist);
+    camera.position.set(0, 3.1, baseDist);
     camera.lookAt(lookTarget);
 
     // ── LIGHTING ──────────────────────────────────────────────────────────────
@@ -288,16 +286,16 @@ export const LuxuryChristmasTree3D: React.FC<LuxuryChristmasTree3DProps> = ({
       9.5,
       1.5
     );
-    treeCoreWarmLight.position.set(0, 3.1, 0.9);
+    treeCoreWarmLight.position.set(0, 3.45, 0.9);
     scene.add(treeCoreWarmLight);
 
     const skirtGiftLight = new THREE.PointLight(
       '#FFD782',
-      lit2026 ? 3.0 : 1.0,
-      5.4,
-      1.6
+      lit2026 ? 3.2 : 1.1,
+      5.6,
+      1.5
     );
-    skirtGiftLight.position.set(0.36, 1.05, 1.85);
+    skirtGiftLight.position.set(0.5, 1.35, 2.05);
     scene.add(skirtGiftLight);
 
     const disposables: Array<{ dispose: () => void }> = [];
@@ -374,7 +372,7 @@ export const LuxuryChristmasTree3D: React.FC<LuxuryChristmasTree3DProps> = ({
     treeRoot.add(skirtRim);
 
     const barkTex = track(createWoodBarkTexture());
-    const trunkGeo = track(new THREE.CylinderGeometry(0.17, 0.27, 1.25, 20));
+    const trunkGeo = track(new THREE.CylinderGeometry(0.19, 0.3, 1.85, 24));
     const trunkMat = track(
       new THREE.MeshStandardMaterial({
         map: barkTex,
@@ -383,7 +381,7 @@ export const LuxuryChristmasTree3D: React.FC<LuxuryChristmasTree3DProps> = ({
       })
     );
     const trunkMesh = new THREE.Mesh(trunkGeo, trunkMat);
-    trunkMesh.position.y = 0.62;
+    trunkMesh.position.y = 0.92;
     treeRoot.add(trunkMesh);
 
     const addBgParcel = (
@@ -430,8 +428,8 @@ export const LuxuryChristmasTree3D: React.FC<LuxuryChristmasTree3DProps> = ({
     addBgParcel(-0.98, -0.35, 0.44, 0.34, 0.42, 0.42, '#134A3A', '#E8C56E');
     addBgParcel(1.02, -0.42, 0.48, 0.3, 0.44, -0.36, '#C8B08A', '#8E1C32');
 
-    // ── 2. BOTANICAL MULTI-LAYER EVERGREEN FOLIAGE ────────────────────────────
-    const coreGeo = track(new THREE.ConeGeometry(1.75, 4.9, 24));
+    // ── 2. BOTANICAL MULTI-LAYER EVERGREEN FOLIAGE (Raised cleanly above tall trunk) ──
+    const coreGeo = track(new THREE.ConeGeometry(1.72, 4.45, 24));
     const coreMat = track(
       new THREE.MeshStandardMaterial({
         color: '#061F18',
@@ -439,7 +437,7 @@ export const LuxuryChristmasTree3D: React.FC<LuxuryChristmasTree3DProps> = ({
       })
     );
     const coreCone = new THREE.Mesh(coreGeo, coreMat);
-    coreCone.position.y = 3.35;
+    coreCone.position.y = 3.82;
     treeRoot.add(coreCone);
 
     const sprigGeo = track(createPineSprigGeometry());
@@ -465,15 +463,15 @@ export const LuxuryChristmasTree3D: React.FC<LuxuryChristmasTree3DProps> = ({
     const TIERS = 13;
     for (let tier = 0; tier < TIERS; tier++) {
       const tNorm = tier / (TIERS - 1);
-      const tierY = 1.02 + tNorm * 4.78;
-      const baseR = (1 - tNorm * 0.88) * 1.98 + 0.14;
+      const tierY = 1.62 + tNorm * 4.34;
+      const baseR = (1 - tNorm * 0.88) * 1.96 + 0.14;
       const subRings = tier < 8 ? 3 : 2;
 
       for (let ring = 0; ring < subRings; ring++) {
         const ringFrac = ring / subRings;
         const rRadius = baseR * (0.58 + ringFrac * 0.44);
         const count = Math.max(8, Math.round(rRadius * 28));
-        const yOff = tierY + (1 - ringFrac) * 0.18;
+        const yOff = tierY + (1 - ringFrac) * 0.16;
 
         for (let i = 0; i < count; i++) {
           const angle =
@@ -486,7 +484,7 @@ export const LuxuryChristmasTree3D: React.FC<LuxuryChristmasTree3DProps> = ({
           const z = Math.sin(angle) * rJitter;
 
           dummy.position.set(x * 0.56, yOff, z * 0.56);
-          dummy.lookAt(x * 2.1, yOff - 0.42 - (1 - tNorm) * 0.25, z * 2.1);
+          dummy.lookAt(x * 2.1, yOff - 0.3 - (1 - tNorm) * 0.16, z * 2.1);
           dummy.rotateZ((rand() - 0.5) * 0.48);
           dummy.rotateX((rand() - 0.5) * 0.18);
           const sLen =
@@ -540,7 +538,7 @@ export const LuxuryChristmasTree3D: React.FC<LuxuryChristmasTree3DProps> = ({
     for (let i = 0; i <= garlandSteps; i++) {
       const u = i / garlandSteps;
       const angle = u * Math.PI * 2 * garlandTurns;
-      const yBase = 5.55 - u * 4.42;
+      const yBase = 5.82 - u * 4.1;
       const drape = Math.sin(angle * 4) * 0.055;
       const radius = 0.24 + u * 1.66;
       garlandPts.push(
@@ -580,7 +578,7 @@ export const LuxuryChristmasTree3D: React.FC<LuxuryChristmasTree3DProps> = ({
     );
     for (let i = 0; i < BAUBLE_COUNT; i++) {
       const u = 0.1 + (i / BAUBLE_COUNT) * 0.85;
-      const y = 5.5 - u * 4.25;
+      const y = 5.78 - u * 4.02;
       const r = 0.26 + u * 1.68;
       const ang = i * 2.39996;
       dummy.position.set(Math.cos(ang) * r, y, Math.sin(ang) * r);
@@ -613,7 +611,7 @@ export const LuxuryChristmasTree3D: React.FC<LuxuryChristmasTree3DProps> = ({
 
     for (let i = 0; i < LIGHT_COUNT; i++) {
       const u = i / LIGHT_COUNT;
-      const y = 1.05 + u * 4.78;
+      const y = 1.64 + u * 4.32;
       const maxR = (1 - u * 0.88) * 1.98 + 0.16;
       const r = maxR * (0.76 + rand() * 0.28);
       const ang = i * 2.39996 + rand() * 0.4;
@@ -702,7 +700,7 @@ export const LuxuryChristmasTree3D: React.FC<LuxuryChristmasTree3DProps> = ({
 
     // ── 6. SCULPTED 3D CRYSTAL STAR TOPPER + VOLUMETRIC CORONA ────────────────
     const starGroup = new THREE.Group();
-    starGroup.position.set(0, 6.08, 0);
+    starGroup.position.set(0, 6.24, 0);
     treeRoot.add(starGroup);
 
     const starShape = new THREE.Shape();
@@ -841,7 +839,7 @@ export const LuxuryChristmasTree3D: React.FC<LuxuryChristmasTree3DProps> = ({
 
     // ── 8. HERO CLICKABLE 3D VELVET GIFT BOX DIRECTLY AT TREE TRUNK ROOT ───────
     const heroGiftGroup = new THREE.Group();
-    heroGiftGroup.position.set(GIFT_DROP_WORLD.x, 0.08, GIFT_DROP_WORLD.z);
+    heroGiftGroup.position.set(GIFT_DROP_WORLD.x, 0.09, GIFT_DROP_WORLD.z);
     heroGiftGroup.rotation.y = -0.26;
     heroGiftGroup.scale.setScalar(boxPlaced ? 1 : 0.0001);
     heroGiftGroup.visible = boxPlaced;
@@ -851,7 +849,7 @@ export const LuxuryChristmasTree3D: React.FC<LuxuryChristmasTree3DProps> = ({
       createRadialGlowTexture('rgba(4, 8, 7, 0.85)', 'rgba(4, 8, 7, 0.25)')
     );
     const giftShadow = new THREE.Mesh(
-      track(new THREE.PlaneGeometry(1.26, 1.26)),
+      track(new THREE.PlaneGeometry(1.36, 1.36)),
       track(
         new THREE.MeshBasicMaterial({
           map: shadowTex,
@@ -876,7 +874,7 @@ export const LuxuryChristmasTree3D: React.FC<LuxuryChristmasTree3DProps> = ({
       })
     );
     const inviteRing = new THREE.Mesh(
-      track(new THREE.RingGeometry(0.46, 0.56, 42)),
+      track(new THREE.RingGeometry(0.52, 0.62, 42)),
       inviteRingMat
     );
     inviteRing.rotation.x = -Math.PI / 2;
@@ -902,9 +900,9 @@ export const LuxuryChristmasTree3D: React.FC<LuxuryChristmasTree3DProps> = ({
       })
     );
 
-    const boxW = 0.72;
-    const boxH = 0.48;
-    const boxD = 0.72;
+    const boxW = 0.8;
+    const boxH = 0.54;
+    const boxD = 0.8;
     const giftBaseMesh = new THREE.Mesh(
       track(new THREE.BoxGeometry(boxW, boxH, boxD)),
       crimsonVelvetMat
@@ -913,12 +911,12 @@ export const LuxuryChristmasTree3D: React.FC<LuxuryChristmasTree3DProps> = ({
     heroGiftGroup.add(giftBaseMesh);
 
     const wrap1 = new THREE.Mesh(
-      track(new THREE.BoxGeometry(boxW + 0.02, boxH + 0.01, 0.1)),
+      track(new THREE.BoxGeometry(boxW + 0.02, boxH + 0.01, 0.11)),
       goldMat
     );
     wrap1.position.y = boxH * 0.5;
     const wrap2 = new THREE.Mesh(
-      track(new THREE.BoxGeometry(0.1, boxH + 0.01, boxD + 0.02)),
+      track(new THREE.BoxGeometry(0.11, boxH + 0.01, boxD + 0.02)),
       goldMat
     );
     wrap2.position.y = boxH * 0.5;
@@ -929,32 +927,32 @@ export const LuxuryChristmasTree3D: React.FC<LuxuryChristmasTree3DProps> = ({
     heroGiftGroup.add(giftLidGroup);
 
     const lidMesh = new THREE.Mesh(
-      track(new THREE.BoxGeometry(boxW + 0.07, 0.13, boxD + 0.07)),
+      track(new THREE.BoxGeometry(boxW + 0.08, 0.14, boxD + 0.08)),
       crimsonLidMat
     );
     giftLidGroup.add(lidMesh);
 
     const lidRib1 = new THREE.Mesh(
-      track(new THREE.BoxGeometry(boxW + 0.09, 0.14, 0.11)),
+      track(new THREE.BoxGeometry(boxW + 0.1, 0.15, 0.12)),
       goldMat
     );
     const lidRib2 = new THREE.Mesh(
-      track(new THREE.BoxGeometry(0.11, 0.14, boxD + 0.09)),
+      track(new THREE.BoxGeometry(0.12, 0.15, boxD + 0.1)),
       goldMat
     );
     giftLidGroup.add(lidRib1, lidRib2);
 
     const bowCenter = new THREE.Mesh(
-      track(new THREE.SphereGeometry(0.07, 16, 12)),
+      track(new THREE.SphereGeometry(0.075, 16, 12)),
       goldMat
     );
-    bowCenter.position.y = 0.11;
+    bowCenter.position.y = 0.12;
     giftLidGroup.add(bowCenter);
 
-    const loopGeo = track(new THREE.TorusGeometry(0.12, 0.035, 10, 24));
+    const loopGeo = track(new THREE.TorusGeometry(0.13, 0.038, 10, 24));
     [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5].forEach((rot) => {
       const loop = new THREE.Mesh(loopGeo, goldMat);
-      loop.position.set(Math.cos(rot) * 0.12, 0.14, Math.sin(rot) * 0.12);
+      loop.position.set(Math.cos(rot) * 0.13, 0.15, Math.sin(rot) * 0.13);
       loop.rotation.set(0.45, rot, 0.35);
       loop.scale.set(1.1, 0.85, 0.7);
       giftLidGroup.add(loop);
@@ -962,7 +960,7 @@ export const LuxuryChristmasTree3D: React.FC<LuxuryChristmasTree3DProps> = ({
 
     // Generous invisible raycast hit-collider covering the entire gift box + bow
     const giftCollider = new THREE.Mesh(
-      track(new THREE.BoxGeometry(0.98, 0.92, 0.98)),
+      track(new THREE.BoxGeometry(1.12, 1.05, 1.12)),
       track(
         new THREE.MeshBasicMaterial({
           transparent: true,
@@ -971,7 +969,7 @@ export const LuxuryChristmasTree3D: React.FC<LuxuryChristmasTree3DProps> = ({
         })
       )
     );
-    giftCollider.position.y = 0.42;
+    giftCollider.position.y = 0.46;
     heroGiftGroup.add(giftCollider);
 
     const giftRaycastTargets = [
@@ -1186,7 +1184,7 @@ export const LuxuryChristmasTree3D: React.FC<LuxuryChristmasTree3DProps> = ({
 
       // Distance to tree center in camera space
       const centerCamDist = -tmpVec
-        .set(0, 2.75, 0)
+        .set(0, 2.92, 0)
         .applyMatrix4(treeRoot.matrixWorld)
         .applyMatrix4(camera.matrixWorldInverse).z;
 
@@ -1208,7 +1206,6 @@ export const LuxuryChristmasTree3D: React.FC<LuxuryChristmasTree3DProps> = ({
         };
       });
 
-      const santaStop = project(SANTA_STOP_WORLD);
       const giftDrop = project(GIFT_DROP_WORLD);
       const floorRef = project(FLOOR_REF_WORLD);
       const floorTopRef = project(FLOOR_TOP_REF_WORLD);
@@ -1222,7 +1219,6 @@ export const LuxuryChristmasTree3D: React.FC<LuxuryChristmasTree3DProps> = ({
 
       onAnchorsRef.current({
         orbs,
-        santaStop: { x: santaStop.x, y: santaStop.y },
         giftDrop: { x: giftDrop.x, y: giftDrop.y },
         floorY: floorRef.y,
         scalePx,
@@ -1302,7 +1298,7 @@ export const LuxuryChristmasTree3D: React.FC<LuxuryChristmasTree3DProps> = ({
       fairyUniforms.uIgnite.value = igniteVal;
 
       treeCoreWarmLight.intensity = THREE.MathUtils.lerp(1.6, 5.2, igniteVal);
-      skirtGiftLight.intensity = THREE.MathUtils.lerp(1.0, 3.2, igniteVal);
+      skirtGiftLight.intensity = THREE.MathUtils.lerp(1.1, 3.4, igniteVal);
       floorGlowMat.opacity = THREE.MathUtils.lerp(0.35, 0.82, igniteVal);
       starMat.emissiveIntensity = THREE.MathUtils.lerp(0.38, 1.25, igniteVal);
 
@@ -1333,7 +1329,7 @@ export const LuxuryChristmasTree3D: React.FC<LuxuryChristmasTree3DProps> = ({
         const finalScale = THREE.MathUtils.clamp(spring, 0.001, 1.18) * hoverScale;
         heroGiftGroup.scale.setScalar(finalScale);
         heroGiftGroup.position.y =
-          0.08 + (t < 0.35 ? (1 - t / 0.35) * 0.32 : 0);
+          0.09 + (t < 0.35 ? (1 - t / 0.35) * 0.32 : 0);
 
         // Lid invitation wiggle + hover lift
         const idleNudge = s.giftReady ? Math.max(0, Math.sin(elapsed * 2.8)) * 0.02 : 0;
@@ -1424,7 +1420,7 @@ export const LuxuryChristmasTree3D: React.FC<LuxuryChristmasTree3DProps> = ({
       );
       camera.position.set(
         0,
-        3.05 + currentTilt * 3.8,
+        3.1 + currentTilt * 3.8,
         baseDist - Math.abs(currentTilt) * 0.8
       );
       camera.lookAt(lookTarget);
@@ -1470,12 +1466,12 @@ export const LuxuryChristmasTree3D: React.FC<LuxuryChristmasTree3DProps> = ({
           aria-label="Cây thông Giáng Sinh"
         >
           <ellipse cx="130" cy="278" rx="82" ry="18" fill="#6F1020" stroke="#D9A44E" strokeWidth="1.5" />
-          <rect x="119" y="236" width="22" height="42" rx="4" fill="#462518" />
-          <path d="M130 92L52 246H208L130 92Z" fill="#0B3328" stroke="#1E604B" strokeWidth="1.5" />
-          <path d="M130 58L66 190H194L130 58Z" fill="#0F4637" stroke="#25735B" strokeWidth="1.5" />
-          <path d="M130 30L84 134H176L130 30Z" fill="#145845" stroke="#2D8569" strokeWidth="1.5" />
+          <rect x="118" y="214" width="24" height="64" rx="4" fill="#462518" />
+          <path d="M130 82L54 222H206L130 82Z" fill="#0B3328" stroke="#1E604B" strokeWidth="1.5" />
+          <path d="M130 50L68 172H192L130 50Z" fill="#0F4637" stroke="#25735B" strokeWidth="1.5" />
+          <path d="M130 22L86 118H174L130 22Z" fill="#145845" stroke="#2D8569" strokeWidth="1.5" />
           <path
-            d="M130 10L135 22L148 22L138 30L142 42L130 34L118 42L122 30L112 22L125 22Z"
+            d="M130 4L135 16L148 16L138 24L142 36L130 28L118 36L122 24L112 16L125 16Z"
             fill={lit2026 ? '#FFF2C7' : '#D9A44E'}
           />
           {boxPlaced && (
@@ -1492,9 +1488,9 @@ export const LuxuryChristmasTree3D: React.FC<LuxuryChristmasTree3DProps> = ({
               }}
               className={giftReady ? 'cursor-pointer' : undefined}
             >
-              <rect x="136" y="240" width="38" height="32" rx="4" fill="#9E1F34" stroke="#F4D08A" strokeWidth="1.8" />
-              <rect x="133" y="233" width="44" height="9" rx="2.5" fill="#B8263F" stroke="#F4D08A" strokeWidth="1.6" />
-              <path d="M155 233V272M136 254H174" stroke="#F4D08A" strokeWidth="3" />
+              <rect x="142" y="242" width="42" height="34" rx="4" fill="#9E1F34" stroke="#F4D08A" strokeWidth="1.8" />
+              <rect x="139" y="234" width="48" height="9" rx="2.5" fill="#B8263F" stroke="#F4D08A" strokeWidth="1.6" />
+              <path d="M163 234V276M142 257H184" stroke="#F4D08A" strokeWidth="3" />
             </g>
           )}
         </svg>

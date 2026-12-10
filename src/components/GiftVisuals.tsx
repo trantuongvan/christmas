@@ -92,7 +92,7 @@ export const ArchedCabinDoorSvg: React.FC<{ compact?: boolean }> = ({
         <div className="flex-1 h-full rounded-[10px] border border-[#4E3830] bg-[#241413]" />
         <div className="flex-1 h-full rounded-[10px] border border-[#4E3830] bg-[#241413]" />
         <div
-          className="absolute right-[10px] rounded-full border border-[#A67C3D] bg-[#2C1C14] flex flex-col items-center justify-between"
+          className="absolute left-[10px] rounded-full border border-[#A67C3D] bg-[#2C1C14] flex flex-col items-center justify-between"
           style={{
             top: compact ? '24px' : '64px',
             width: compact ? '14px' : '20px',

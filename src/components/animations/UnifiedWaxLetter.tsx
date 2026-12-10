@@ -5,10 +5,10 @@ import { COUPLE_META, LOVE_LETTER } from '../../config/christmasConfig';
 export type WaxLetterStage = 'sealed' | 'opening' | 'opened' | 'folding';
 export type OrigamiFoldStep =
   | 'none'
-  | 'crease'
   | 'fold-corners'
+  | 'fold-half'
   | 'fold-wings'
-  | 'spread-pitch'
+  | 'bank-launch'
   | 'fly-away';
 
 export interface UnifiedWaxLetterProps {
@@ -21,10 +21,10 @@ export interface UnifiedWaxLetterProps {
 }
 
 const FOLD_LABELS: Record<Exclude<OrigamiFoldStep, 'none'>, string> = {
-  crease: 'Vuốt nếp gấp dọc giữa chính lá thư này...',
-  'fold-corners': 'Gấp hai góc đầu thư tạo mũi nhọn...',
-  'fold-wings': 'Gấp thu hai cánh giấy thành máy bay...',
-  'spread-pitch': 'Mở sải cánh & lấy đà phóng tới cây thông...',
+  'fold-corners': 'Gấp hai góc đầu thư vào sống giữa...',
+  'fold-half': 'Gấp đôi thân thư tạo nếp sống dọc...',
+  'fold-wings': 'Mở hai cánh máy bay cân xứng...',
+  'bank-launch': 'Lấy đà hướng mũi về cây thông 2026...',
   'fly-away': 'Lá thư đang bay thẳng sang cây thông 2026!',
 };
 
@@ -52,7 +52,8 @@ export const UnifiedWaxLetter: React.FC<UnifiedWaxLetterProps> = ({
   const W = compact ? 306 : 432;
   const H = compact ? 352 : 444;
   const S = W / 2;
-  const sPct = ((S / H) * 100).toFixed(2);
+  const K = Math.round(S * 0.22);
+  const Yc = Number(((K * S) / H).toFixed(2));
   const envW = compact ? 324 : 468;
   const envH = compact ? 210 : 292;
   const stageW = Math.max(W, envW);
@@ -126,8 +127,8 @@ export const UnifiedWaxLetter: React.FC<UnifiedWaxLetterProps> = ({
     setFlapBehind(false);
     setLetterInFront(false);
 
-    const tFlap = window.setTimeout(() => setFlapBehind(true), 400);
-    const tPull = window.setTimeout(() => setOpenPhase('pull'), 440);
+    const tFlap = window.setTimeout(() => setFlapBehind(true), 380);
+    const tPull = window.setTimeout(() => setOpenPhase('pull'), 400);
     const tFront = window.setTimeout(() => setLetterInFront(true), 920);
     const tSettle = window.setTimeout(() => setOpenPhase('settle'), 920);
 
@@ -139,39 +140,45 @@ export const UnifiedWaxLetter: React.FC<UnifiedWaxLetterProps> = ({
     };
   }, [stage]);
 
-  // Drive the in-place 3D origami folding sequence on the SAME opened letter
+  // Drive the sequential 3D kinematic origami fold on THIS EXACT love letter
   useEffect(() => {
     if (stage !== 'folding') {
       setFoldStep('none');
       return;
     }
 
-    setFoldStep('crease');
-    onFoldStageChangeRef.current?.(FOLD_LABELS.crease);
+    // Brief 0deg settle frame so every 3D hinge interpolates smoothly from flat stationery
+    setFoldStep('none');
+    onFoldStageChangeRef.current?.(FOLD_LABELS['fold-corners']);
 
     const t1 = window.setTimeout(() => {
       setFoldStep('fold-corners');
       onFoldStageChangeRef.current?.(FOLD_LABELS['fold-corners']);
-    }, 550);
+    }, 90);
 
     const t2 = window.setTimeout(() => {
-      setFoldStep('fold-wings');
-      onFoldStageChangeRef.current?.(FOLD_LABELS['fold-wings']);
-    }, 1480);
+      setFoldStep('fold-half');
+      onFoldStageChangeRef.current?.(FOLD_LABELS['fold-half']);
+    }, 980);
 
     const t3 = window.setTimeout(() => {
-      setFoldStep('spread-pitch');
-      onFoldStageChangeRef.current?.(FOLD_LABELS['spread-pitch']);
-    }, 2350);
+      setFoldStep('fold-wings');
+      onFoldStageChangeRef.current?.(FOLD_LABELS['fold-wings']);
+    }, 1860);
 
     const t4 = window.setTimeout(() => {
-      setFoldStep('fly-away');
-      onFoldStageChangeRef.current?.(FOLD_LABELS['fly-away']);
-    }, 2900);
+      setFoldStep('bank-launch');
+      onFoldStageChangeRef.current?.(FOLD_LABELS['bank-launch']);
+    }, 2760);
 
     const t5 = window.setTimeout(() => {
+      setFoldStep('fly-away');
+      onFoldStageChangeRef.current?.(FOLD_LABELS['fly-away']);
+    }, 3360);
+
+    const t6 = window.setTimeout(() => {
       onFlightCompleteRef.current?.();
-    }, 4120);
+    }, 4560);
 
     return () => {
       window.clearTimeout(t1);
@@ -179,6 +186,7 @@ export const UnifiedWaxLetter: React.FC<UnifiedWaxLetterProps> = ({
       window.clearTimeout(t3);
       window.clearTimeout(t4);
       window.clearTimeout(t5);
+      window.clearTimeout(t6);
     };
   }, [stage]);
 
@@ -195,14 +203,20 @@ export const UnifiedWaxLetter: React.FC<UnifiedWaxLetterProps> = ({
 
   const cornersFolded =
     foldStep === 'fold-corners' ||
+    foldStep === 'fold-half' ||
     foldStep === 'fold-wings' ||
-    foldStep === 'spread-pitch' ||
+    foldStep === 'bank-launch' ||
     foldStep === 'fly-away';
-  const wingsFolded =
+  const centerFolded =
+    foldStep === 'fold-half' ||
     foldStep === 'fold-wings' ||
-    foldStep === 'spread-pitch' ||
+    foldStep === 'bank-launch' ||
     foldStep === 'fly-away';
-  const isFlightPose = foldStep === 'spread-pitch' || foldStep === 'fly-away';
+  const wingsSpread =
+    foldStep === 'fold-wings' ||
+    foldStep === 'bank-launch' ||
+    foldStep === 'fly-away';
+  const isFlightPose = foldStep === 'bank-launch' || foldStep === 'fly-away';
   const isFlying = foldStep === 'fly-away';
 
   // Shared parchment content rendered identically in opened + corner flaps + wing halves
@@ -279,70 +293,54 @@ export const UnifiedWaxLetter: React.FC<UnifiedWaxLetterProps> = ({
     </div>
   );
 
-  // Diagonal folded corner inset patch shown on fuselage wings when folded into dart
-  const renderFoldedNoseCreaseHighlight = () => (
-    <div
-      aria-hidden
-      className="pointer-events-none absolute top-0 left-0 right-0"
-      style={{ height: S }}
-    >
-      <svg
-        width={W}
-        height={S}
-        viewBox={`0 0 ${W} ${S}`}
-        className="w-full h-full"
-        fill="none"
-      >
-        <polygon
-          points={`${S},0 ${S},${S} 0,${S}`}
-          fill="url(#wingBackL)"
-          fillOpacity="0.92"
+  const poly = (pts: [number, number][]) =>
+    `polygon(${pts.map(([x, y]) => `${x}px ${y}px`).join(', ')})`;
+
+  const mirrorPoly = (pts: [number, number][]) =>
+    `polygon(${pts.map(([x, y]) => `${S - x}px ${y}px`).join(', ')})`;
+
+  const renderPaperPanel = (
+    pts: [number, number][],
+    side: 'left' | 'right',
+    options?: { backGradient?: string; backZ?: number }
+  ) => {
+    const backGrad =
+      options?.backGradient ??
+      (side === 'left'
+        ? 'linear-gradient(145deg, #F3E6C8 0%, #E3CD9E 65%, #D3B984 100%)'
+        : 'linear-gradient(215deg, #F8EED6 0%, #E8D5AB 65%, #D7BF8D 100%)');
+    const backZ = options?.backZ ?? 0.45;
+
+    return (
+      <>
+        <div
+          className="absolute inset-0 overflow-hidden"
+          style={{
+            backfaceVisibility: 'hidden',
+            transform: 'translateZ(0.3px)',
+            clipPath: poly(pts),
+          }}
+        >
+          <div
+            className="absolute top-0"
+            style={{ left: side === 'left' ? 0 : -S, width: W, height: H }}
+          >
+            {renderParchmentFace(false)}
+          </div>
+        </div>
+        <div
+          className="absolute inset-0"
+          style={{
+            backfaceVisibility: 'hidden',
+            transform: `rotateY(180deg) translateZ(${backZ}px)`,
+            clipPath: mirrorPoly(pts),
+            background: backGrad,
+            boxShadow: 'inset 0 0 0 1px rgba(132, 95, 42, 0.18)',
+          }}
         />
-        <polygon
-          points={`${S},0 ${W},${S} ${S},${S}`}
-          fill="url(#wingBackR)"
-          fillOpacity="0.92"
-        />
-        <line
-          x1={S}
-          y1={0}
-          x2={S}
-          y2={S}
-          stroke="#B58E49"
-          strokeOpacity="0.55"
-          strokeWidth="1.5"
-        />
-        <line
-          x1={S}
-          y1={0}
-          x2={0}
-          y2={S}
-          stroke="#C8A25B"
-          strokeOpacity="0.45"
-          strokeWidth="1.2"
-        />
-        <line
-          x1={S}
-          y1={0}
-          x2={W}
-          y2={S}
-          stroke="#C8A25B"
-          strokeOpacity="0.45"
-          strokeWidth="1.2"
-        />
-        <defs>
-          <linearGradient id="wingBackL" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#EFE0BE" />
-            <stop offset="100%" stopColor="#DFCA9C" />
-          </linearGradient>
-          <linearGradient id="wingBackR" x1="1" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#F5E9CE" />
-            <stop offset="100%" stopColor="#E4D1A5" />
-          </linearGradient>
-        </defs>
-      </svg>
-    </div>
-  );
+      </>
+    );
+  };
 
   // Envelope target Y & opacity
   const envTargetY = envelopeDismissed
@@ -352,6 +350,16 @@ export const UnifiedWaxLetter: React.FC<UnifiedWaxLetterProps> = ({
       : 0;
   const envTargetScale = envelopeDismissed ? 0.85 : envelopeLowered ? 0.91 : 1;
   const envTargetOpacity = envelopeDismissed ? 0 : envelopeLowered ? 0.58 : 1;
+
+  const envAnimTarget = {
+    y: envTargetY,
+    scale: envTargetScale,
+    opacity: envTargetOpacity,
+  };
+  const envTransition = {
+    duration: envelopeDismissed ? 0.45 : 0.56,
+    ease: [0.22, 1, 0.36, 1] as const,
+  };
 
   // Letter target position inside stage (single continuous motion!)
   const letterPullStartY = sealedEnvTop + 26;
@@ -364,6 +372,7 @@ export const UnifiedWaxLetter: React.FC<UnifiedWaxLetterProps> = ({
     scale: number;
     opacity: number;
     rotateX: number;
+    rotateY: number;
     rotateZ: number;
   };
 
@@ -374,6 +383,7 @@ export const UnifiedWaxLetter: React.FC<UnifiedWaxLetterProps> = ({
       scale: 0.88,
       opacity: 0,
       rotateX: 0,
+      rotateY: 0,
       rotateZ: 0,
     };
   } else if (isOpening && openPhase === 'pull') {
@@ -383,6 +393,7 @@ export const UnifiedWaxLetter: React.FC<UnifiedWaxLetterProps> = ({
       scale: 0.93,
       opacity: 1,
       rotateX: 0,
+      rotateY: 0,
       rotateZ: 0,
     };
   } else if (!isFolding) {
@@ -392,52 +403,68 @@ export const UnifiedWaxLetter: React.FC<UnifiedWaxLetterProps> = ({
       scale: 1,
       opacity: 1,
       rotateX: 0,
+      rotateY: 0,
       rotateZ: 0,
     };
   } else if (foldStep === 'fly-away') {
     letterAnimTarget = {
-      x: compact ? 240 : 480,
+      x: compact ? 270 : 520,
       y: compact ? -340 : -430,
-      scale: 0.16,
+      scale: 0.14,
       opacity: 0,
-      rotateX: 34,
-      rotateZ: 24,
+      rotateX: 32,
+      rotateY: -16,
+      rotateZ: compact ? 42 : 50,
     };
-  } else if (foldStep === 'spread-pitch') {
+  } else if (foldStep === 'bank-launch') {
     letterAnimTarget = {
-      x: -16,
-      y: 8,
+      x: -12,
+      y: 12,
       scale: 0.78,
       opacity: 1,
-      rotateX: 48,
-      rotateZ: -28,
+      rotateX: 40,
+      rotateY: -14,
+      rotateZ: compact ? 38 : 46,
     };
   } else if (foldStep === 'fold-wings') {
     letterAnimTarget = {
       x: 0,
-      y: -6,
-      scale: 0.89,
+      y: -4,
+      scale: 0.85,
       opacity: 1,
-      rotateX: 24,
+      rotateX: 34,
+      rotateY: 0,
+      rotateZ: 0,
+    };
+  } else if (foldStep === 'fold-half') {
+    letterAnimTarget = {
+      x: 0,
+      y: -2,
+      scale: 0.91,
+      opacity: 1,
+      rotateX: 22,
+      rotateY: 0,
       rotateZ: 0,
     };
   } else if (foldStep === 'fold-corners') {
     letterAnimTarget = {
       x: 0,
-      y: -2,
-      scale: 0.95,
+      y: 0,
+      scale: 0.96,
       opacity: 1,
-      rotateX: 14,
+      rotateX: 12,
+      rotateY: 0,
       rotateZ: 0,
     };
   } else {
-    // crease
+    // Brief 0deg settle before first corner crease
     letterAnimTarget = {
       x: 0,
       y: 0,
-      scale: 0.97,
+      scale: 1,
       opacity: 1,
-      rotateX: 10,
+      rotateX: 4,
+      rotateY: 0,
       rotateZ: 0,
     };
   }
@@ -490,52 +517,53 @@ export const UnifiedWaxLetter: React.FC<UnifiedWaxLetterProps> = ({
         )}
       </AnimatePresence>
 
-      {/* ── PHYSICAL BURGUNDY ENVELOPE CRADLE (Layers 1, 2, 4, 5) ── */}
+      {/* ── LAYER 1 (z-10): Envelope Back Wall & Deep Burgundy Interior ── */}
       <motion.div
         aria-hidden={envelopeDismissed}
         initial={false}
-        animate={{
-          y: envTargetY,
-          scale: envTargetScale,
-          opacity: envTargetOpacity,
-        }}
-        transition={{
-          duration: envelopeDismissed ? 0.45 : 0.56,
-          ease: [0.22, 1, 0.36, 1],
-        }}
-        onClick={isSealed && !staticMode ? onOpenSeal : undefined}
-        className={`absolute overflow-visible ${
-          isSealed && !staticMode ? 'cursor-pointer group' : 'pointer-events-none'
-        }`}
+        animate={envAnimTarget}
+        transition={envTransition}
+        className="pointer-events-none absolute"
         style={{
           left: Math.round((stageW - envW) / 2),
           top: sealedEnvTop,
           width: envW,
           height: envH,
-          transformStyle: 'preserve-3d',
           zIndex: 10,
         }}
       >
-        {/* Layer 1 (z-10): Envelope Back Wall + Deep Burgundy Interior */}
         <div
-          className="absolute inset-0 rounded-[20px] border-[1.5px] border-[#D9A44E] transition-transform duration-300 group-hover:scale-[1.012]"
+          className="absolute inset-0 rounded-[14px] border-[1.5px] border-[#D9A44E]"
           style={{
             background:
               'linear-gradient(155deg, #470B18 0%, #300710 60%, #1F040A 100%)',
             boxShadow: isSealed
               ? '0 26px 68px rgba(0, 0, 0, 0.62), 0 0 44px rgba(244, 208, 138, 0.16)'
               : '0 20px 50px rgba(0, 0, 0, 0.52)',
-            zIndex: 10,
           }}
         >
-          {/* Subtle gold inner top pocket rim */}
           <div className="absolute inset-x-[12px] top-[6px] h-[2px] rounded-full bg-[#F4D08A]/25" />
         </div>
+      </motion.div>
 
-        {/* Layer 2 (z-40 -> drops to z-10 at 400ms): 3D Top Triangular Flap with Real Cream Inner Lining */}
+      {/* ── LAYER 2 (z-40 -> z-12 at 380ms): 3D Top Triangular Flap with Champagne-Cream Lining ── */}
+      <motion.div
+        aria-hidden={envelopeDismissed}
+        initial={false}
+        animate={envAnimTarget}
+        transition={envTransition}
+        className="pointer-events-none absolute overflow-visible"
+        style={{
+          left: Math.round((stageW - envW) / 2),
+          top: sealedEnvTop,
+          width: envW,
+          height: envH,
+          zIndex: flapBehind ? 12 : 40,
+        }}
+      >
         <motion.div
           initial={false}
-          animate={{ rotateX: flapOpen ? 176 : 0 }}
+          animate={{ rotateX: flapOpen ? 180 : 0 }}
           transition={{
             duration: staticMode ? 0 : 0.68,
             delay: isOpening ? 0.12 : 0,
@@ -544,7 +572,6 @@ export const UnifiedWaxLetter: React.FC<UnifiedWaxLetterProps> = ({
           style={{
             transformOrigin: 'top center',
             transformStyle: 'preserve-3d',
-            zIndex: flapBehind ? 10 : 40,
           }}
           className="pointer-events-none absolute top-0 left-0 right-0 h-[56%]"
         >
@@ -560,7 +587,7 @@ export const UnifiedWaxLetter: React.FC<UnifiedWaxLetterProps> = ({
               fill="none"
             >
               <path
-                d="M2 2L238 164L474 2H2Z"
+                d="M8 2L238 164L468 2H8Z"
                 fill="#7D182C"
                 stroke="#D9A44E"
                 strokeWidth="2"
@@ -569,7 +596,7 @@ export const UnifiedWaxLetter: React.FC<UnifiedWaxLetterProps> = ({
             </svg>
           </div>
 
-          {/* Inner Champagne-Cream Lined Face (Visible once flap flips past 90deg!) */}
+          {/* Inner Champagne-Cream Lined Face (Vertically mirrored so tip points UP once rotated 180deg) */}
           <div
             className="absolute inset-0"
             style={{
@@ -584,14 +611,14 @@ export const UnifiedWaxLetter: React.FC<UnifiedWaxLetterProps> = ({
               fill="none"
             >
               <path
-                d="M2 2L238 164L474 2H2Z"
+                d="M8 166L238 4L468 166H8Z"
                 fill="#EFE1C4"
                 stroke="#D9A44E"
                 strokeWidth="2"
                 strokeLinejoin="round"
               />
               <path
-                d="M34 10L238 144L442 10"
+                d="M40 158L238 22L436 158"
                 stroke="#C6A253"
                 strokeOpacity="0.45"
                 strokeWidth="1.2"
@@ -599,119 +626,9 @@ export const UnifiedWaxLetter: React.FC<UnifiedWaxLetterProps> = ({
             </svg>
           </div>
         </motion.div>
-
-        {/* Layer 4 (z-30): Front Burgundy V-Pocket (Masks rising letter naturally!) */}
-        <div
-          className="pointer-events-none absolute inset-0 rounded-[20px] overflow-hidden"
-          style={{ zIndex: 30 }}
-        >
-          <svg
-            className="w-full h-full"
-            viewBox="0 0 476 298"
-            preserveAspectRatio="none"
-            fill="none"
-          >
-            {/* Left Fold */}
-            <path d="M0 10L238 168L0 298V10Z" fill="#5E1221" />
-            {/* Right Fold */}
-            <path d="M476 10L238 168L476 298V10Z" fill="#520F1C" />
-            {/* Bottom Overlapping Fold */}
-            <path
-              d="M0 298L190 134C216 116 260 116 286 134L476 298H0Z"
-              fill="#691425"
-              stroke="#C99B58"
-              strokeOpacity="0.65"
-              strokeWidth="1.5"
-            />
-          </svg>
-        </div>
-
-        {/* Layer 5 (z-50): Interactive Wax Seal & Address Label (Disappears permanently on click!) */}
-        {isSealed && (
-          <div
-            className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"
-            style={{ zIndex: 50 }}
-          >
-            <div className="text-[10px] tracking-[0.22em] uppercase text-[#FFE8B8]/85 font-semibold mb-[14px] -mt-[14px]">
-              GỬI RIÊNG ANH NGƯỜI YÊU
-            </div>
-
-            <motion.div
-              whileHover={staticMode ? undefined : { scale: 1.07 }}
-              whileTap={staticMode ? undefined : { scale: 0.95 }}
-              className={`rounded-full border-[2.5px] border-[#F4D08A] flex items-center justify-center transition-shadow ${
-                compact ? 'w-[74px] h-[74px]' : 'w-[94px] h-[94px]'
-              }`}
-              style={{
-                background:
-                  'radial-gradient(circle at 35% 32%, #D43B54 0%, #9E1F34 56%, #660F1E 100%)',
-                boxShadow: '0 0 42px rgba(244, 208, 138, 0.5)',
-              }}
-            >
-              <div
-                className={`rounded-full border border-[#F4D08A]/80 flex items-center justify-center ${
-                  compact ? 'w-[58px] h-[58px]' : 'w-[74px] h-[74px]'
-                }`}
-              >
-                <span
-                  className={`font-serif italic font-semibold text-[#FFF2CF] ${
-                    compact ? 'text-[16px]' : 'text-[21px]'
-                  }`}
-                >
-                  {COUPLE_META.sealInitials}
-                </span>
-              </div>
-            </motion.div>
-
-            <div className="mt-[12px] text-[11px] text-[#FAD4DC] font-medium">
-              (Chạm dấu sáp đỏ để tự tay rút lá thư ra)
-            </div>
-          </div>
-        )}
-
-        {/* Cracking Wax Seal Pop + Gold Burst Particles during Opening */}
-        {isOpening && openPhase === 'crack' && (
-          <div
-            className="pointer-events-none absolute inset-0 flex items-center justify-center"
-            style={{ zIndex: 50 }}
-          >
-            <motion.div
-              initial={{ scale: 1, opacity: 1, rotate: 0 }}
-              animate={{ scale: [1, 1.24, 0.15], opacity: [1, 1, 0], rotate: 24 }}
-              transition={{ duration: 0.38, ease: 'easeOut' }}
-              className={`rounded-full border-[2.5px] border-[#F4D08A] flex items-center justify-center ${
-                compact ? 'w-[74px] h-[74px]' : 'w-[94px] h-[94px]'
-              }`}
-              style={{
-                background:
-                  'radial-gradient(circle at 35% 32%, #D43B54 0%, #9E1F34 56%, #660F1E 100%)',
-              }}
-            >
-              <span className="font-serif italic font-semibold text-[#FFF2CF]">
-                {COUPLE_META.sealInitials}
-              </span>
-            </motion.div>
-
-            {WAX_PARTICLES.map((p) => (
-              <motion.span
-                key={p.id}
-                initial={{ x: 0, y: 0, scale: 1, opacity: 1 }}
-                animate={{ x: p.dx, y: p.dy, scale: 0.1, opacity: 0 }}
-                transition={{ duration: 0.55, ease: 'easeOut' }}
-                className="absolute rounded-full"
-                style={{
-                  width: p.size,
-                  height: p.size,
-                  backgroundColor: p.color,
-                  boxShadow: `0 0 8px ${p.color}`,
-                }}
-              />
-            ))}
-          </div>
-        )}
       </motion.div>
 
-      {/* ── LAYER 3: THE ONE ACTUAL LOVE LETTER (Never unmounted: sealed -> opening -> opened -> folding!) ── */}
+      {/* ── LAYER 3 (z-20 -> z-45): THE ONE ACTUAL LOVE LETTER (Emerges between Layers 1/2 and Layer 4) ── */}
       <motion.div
         initial={false}
         animate={letterAnimTarget}
@@ -719,14 +636,15 @@ export const UnifiedWaxLetter: React.FC<UnifiedWaxLetterProps> = ({
           duration: isFlying
             ? 1.18
             : isFolding
-              ? 0.72
+              ? 0.78
               : isOpening && openPhase === 'pull'
-                ? 0.46
+                ? 0.48
                 : 0.52,
           ease: isFlying ? [0.16, 1, 0.3, 1] : [0.22, 1, 0.36, 1],
+          opacity: { duration: isFlying ? 1.18 : 0.12, ease: 'easeOut' },
         }}
         className={`absolute ${
-          letterVisible ? 'pointer-events-auto' : 'pointer-events-none'
+          letterVisible && !isFolding ? 'pointer-events-auto' : 'pointer-events-none'
         }`}
         style={{
           left: Math.round((stageW - W) / 2),
@@ -734,265 +652,326 @@ export const UnifiedWaxLetter: React.FC<UnifiedWaxLetterProps> = ({
           width: W,
           height: H,
           transformStyle: 'preserve-3d',
+          visibility: letterVisible ? 'visible' : 'hidden',
           zIndex: letterInFront ? 45 : 20,
         }}
       >
-        {/* A. FLAT / CORNER-FOLDING LETTER (Visible before wings fold outward) */}
-        <motion.div
-          initial={false}
-          animate={{ opacity: wingsFolded ? 0 : 1 }}
-          transition={{ duration: 0.14 }}
-          className="absolute inset-0"
-          style={{
-            transformStyle: 'preserve-3d',
-            pointerEvents: wingsFolded ? 'none' : 'auto',
-          }}
-        >
-          {/* Main Letter Sheet (Clips inside envelope pocket while emerging, then clips 45deg corners when folding) */}
+        {!isFolding ? (
+          /* A. FLAT STATIONERY SHEET (Stays clipped inside front pocket during crack/pull, full sheet when settled) */
           <div
             className="absolute inset-0 shadow-[0_24px_65px_rgba(0,0,0,0.62)] rounded-[14px]"
             style={{
-              clipPath: cornersFolded
-                ? `polygon(50% 0%, 100% ${sPct}%, 100% 100%, 0% 100%, 0% ${sPct}%)`
-                : isOpening && openPhase === 'crack'
-                  ? 'polygon(50% 0%, 100% 0%, 100% 56%, 0% 56%, 0% 0%)'
+              clipPath:
+                isOpening && openPhase === 'crack'
+                  ? 'inset(0px 0px 180px 0px round 14px)'
                   : isOpening && openPhase === 'pull'
-                    ? 'polygon(50% 0%, 100% 0%, 100% 80%, 0% 80%, 0% 0%)'
-                    : 'polygon(50% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%)',
+                    ? `inset(0px 0px ${compact ? 86 : 76}px 0px round 14px)`
+                    : 'inset(0px 0px 0px 0px round 14px)',
               transition: staticMode
                 ? undefined
                 : 'clip-path 0.44s cubic-bezier(0.22, 1, 0.36, 1)',
             }}
           >
             {renderParchmentFace(false)}
-
-            {/* Center Valley Crease Shading */}
-            <motion.div
-              aria-hidden
-              initial={false}
-              animate={{ opacity: isFolding ? 0.95 : 0 }}
-              transition={{ duration: 0.35 }}
-              className="pointer-events-none absolute top-0 bottom-0 w-[4px] z-20"
-              style={{
-                left: Math.round(W / 2 - 2),
-                background:
-                  'linear-gradient(90deg, rgba(112,77,36,0.28) 0%, rgba(255,252,240,0.75) 50%, rgba(112,77,36,0.34) 100%)',
-              }}
-            />
           </div>
-
-          {/* Top-Left 45deg Corner Flap (Actually carries the top-left corner of THIS letter!) */}
+        ) : (
+          /* B. SINGLE CONTINUOUS KINEMATIC ORIGAMI HINGE TREE (100% of this letter folds in place) */
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0"
-            style={{
-              transformOrigin: `${S}px 0px`,
-              transformStyle: 'preserve-3d',
-              transform: cornersFolded
-                ? 'rotate3d(-1, 1, 0, 178deg)'
-                : 'rotate3d(-1, 1, 0, 0deg)',
-              transition: 'transform 0.78s cubic-bezier(0.22, 1, 0.36, 1)',
-              opacity: isFolding && !wingsFolded ? 1 : 0,
-            }}
+            style={{ transformStyle: 'preserve-3d' }}
           >
-            {/* Front corner of written letter */}
+            {/* Subtle Center Spine Valley Crease Line */}
             <div
-              className="absolute inset-0"
+              className="pointer-events-none absolute top-0 bottom-0 w-[3px] z-30"
               style={{
-                backfaceVisibility: 'hidden',
-                transform: 'translateZ(0.6px)',
-                clipPath: `polygon(0% 0%, 50% 0%, 0% ${sPct}%)`,
-              }}
-            >
-              {renderParchmentFace(false)}
-            </div>
-            {/* Shaded parchment back visible once folded inward */}
-            <div
-              className="absolute inset-0"
-              style={{
-                transform: 'translateZ(-0.6px)',
-                clipPath: `polygon(0% 0%, 50% 0%, 0% ${sPct}%)`,
+                left: Math.round(S - 1.5),
+                transform: 'translateZ(2px)',
+                opacity: cornersFolded ? 0.9 : 0.35,
+                transition: 'opacity 0.45s ease-out',
                 background:
-                  'linear-gradient(135deg, #F4E7CA 0%, #E4D0A4 65%, #D3BA87 100%)',
-                boxShadow: 'inset -6px 6px 18px rgba(82, 54, 22, 0.25)',
+                  'linear-gradient(90deg, rgba(112,77,36,0.22) 0%, rgba(255,252,240,0.72) 50%, rgba(112,77,36,0.28) 100%)',
               }}
             />
-          </div>
 
-          {/* Top-Right 45deg Corner Flap (Actually carries the top-right corner of THIS letter!) */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0"
-            style={{
-              transformOrigin: `${S}px 0px`,
-              transformStyle: 'preserve-3d',
-              transform: cornersFolded
-                ? 'rotate3d(-1, -1, 0, 178deg)'
-                : 'rotate3d(-1, -1, 0, 0deg)',
-              transition: 'transform 0.78s cubic-bezier(0.22, 1, 0.36, 1)',
-              opacity: isFolding && !wingsFolded ? 1 : 0,
-            }}
-          >
-            {/* Front corner of written letter */}
+            {/* LEFT HALF (Parented at center spine x = S, folding upward toward viewer) */}
             <div
-              className="absolute inset-0"
+              className="absolute top-0 bottom-0 left-0"
               style={{
-                backfaceVisibility: 'hidden',
-                transform: 'translateZ(0.6px)',
-                clipPath: `polygon(50% 0%, 100% 0%, 100% ${sPct}%)`,
-              }}
-            >
-              {renderParchmentFace(false)}
-            </div>
-            {/* Shaded parchment back visible once folded inward */}
-            <div
-              className="absolute inset-0"
-              style={{
-                transform: 'translateZ(-0.6px)',
-                clipPath: `polygon(50% 0%, 100% 0%, 100% ${sPct}%)`,
-                background:
-                  'linear-gradient(225deg, #FAF0D8 0%, #E8D5AB 65%, #D7BF8D 100%)',
-                boxShadow: 'inset 6px 6px 18px rgba(82, 54, 22, 0.22)',
-              }}
-            />
-          </div>
-        </motion.div>
-
-        {/* B. 3D DART AIRPLANE FUSELAGE + SPLAYED WINGS (Seamless morph of THAT EXACT LETTER!) */}
-        <motion.div
-          aria-hidden
-          initial={false}
-          animate={{ opacity: wingsFolded ? 1 : 0 }}
-          transition={{ duration: 0.14 }}
-          className="pointer-events-none absolute inset-0"
-          style={{ transformStyle: 'preserve-3d' }}
-        >
-          {/* Left Center Spine Keel Half */}
-          <motion.div
-            initial={false}
-            animate={{ rotateY: wingsFolded ? 62 : 0 }}
-            transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
-            style={{
-              transformOrigin: 'right center',
-              transformStyle: 'preserve-3d',
-            }}
-            className="absolute top-0 bottom-0 left-0 w-1/2"
-          >
-            {/* Inner Fuselage Wall showing actual written letter text */}
-            <div
-              className="absolute inset-0 overflow-hidden"
-              style={{
-                clipPath: 'polygon(100% 0%, 100% 100%, 52% 100%)',
-                boxShadow: 'inset -6px 0 18px rgba(72,46,18,0.32)',
-              }}
-            >
-              <div className="absolute top-0 left-0" style={{ width: W, height: H }}>
-                {renderParchmentFace(true)}
-                {renderFoldedNoseCreaseHighlight()}
-              </div>
-            </div>
-
-            {/* Left Swept Outer Wing hinged cleanly along exact diagonal crease (100%,0% -> 52%,100%) */}
-            <div
-              style={{
-                transformOrigin: '100% 0%',
+                width: S,
+                transformOrigin: 'right center',
                 transformStyle: 'preserve-3d',
-                transform: isFlightPose
-                  ? `rotate3d(${(-0.48 * S).toFixed(2)}, ${H}, 0, -108deg)`
-                  : wingsFolded
-                    ? `rotate3d(${(-0.48 * S).toFixed(2)}, ${H}, 0, -94deg)`
-                    : `rotate3d(${(-0.48 * S).toFixed(2)}, ${H}, 0, 0deg)`,
-                transition: 'transform 0.72s cubic-bezier(0.22, 1, 0.36, 1)',
+                transform: `rotateY(${centerFolded ? 76 : 0}deg)`,
+                transition: 'transform 0.78s cubic-bezier(0.22, 1, 0.36, 1)',
               }}
-              className="absolute inset-0"
             >
+              {/* 1L. Left Fuselage Keel */}
+              {renderPaperPanel([[S, 0], [S, H], [S - K, H]], 'left')}
+
+              {/* 2L-inner. Nose corner sliver resting on Keel wall */}
               <div
-                className="absolute inset-0 overflow-hidden"
+                className="absolute inset-0"
                 style={{
-                  clipPath: `polygon(100% 0%, 52% 100%, 4% 88%, 0% ${sPct}%)`,
-                  boxShadow: '-8px 14px 24px rgba(32,18,6,0.34)',
+                  transformOrigin: '100% 0%',
+                  transformStyle: 'preserve-3d',
+                  transform: `rotate3d(-1, 1, 0, ${cornersFolded ? 174 : 0}deg)`,
+                  transition: 'transform 0.76s cubic-bezier(0.22, 1, 0.36, 1)',
                 }}
               >
-                <div className="absolute top-0 left-0" style={{ width: W, height: H }}>
-                  {renderParchmentFace(false)}
-                  {renderFoldedNoseCreaseHighlight()}
-                </div>
+                {renderPaperPanel([[0, 0], [S, 0], [0, Yc]], 'left', { backZ: 1.2 })}
               </div>
-            </div>
-          </motion.div>
 
-          {/* Right Center Spine Keel Half */}
-          <motion.div
-            initial={false}
-            animate={{ rotateY: wingsFolded ? -62 : 0 }}
-            transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
-            style={{
-              transformOrigin: 'left center',
-              transformStyle: 'preserve-3d',
-            }}
-            className="absolute top-0 bottom-0 right-0 w-1/2"
-          >
-            {/* Inner Fuselage Wall showing actual written letter text */}
-            <div
-              className="absolute inset-0 overflow-hidden"
-              style={{
-                clipPath: 'polygon(0% 0%, 48% 100%, 0% 100%)',
-                boxShadow: 'inset 6px 0 18px rgba(72,46,18,0.28)',
-              }}
-            >
+              {/* 3L. Left Outer Wing (unfolds outward -68deg from +76deg Keel -> +8deg V-dihedral) */}
               <div
-                className="absolute top-0"
-                style={{ left: -S, width: W, height: H }}
-              >
-                {renderParchmentFace(true)}
-                {renderFoldedNoseCreaseHighlight()}
-              </div>
-            </div>
-
-            {/* Right Swept Outer Wing hinged cleanly along exact diagonal crease (0%,0% -> 48%,100%) */}
-            <div
-              style={{
-                transformOrigin: '0% 0%',
-                transformStyle: 'preserve-3d',
-                transform: isFlightPose
-                  ? `rotate3d(${(0.48 * S).toFixed(2)}, ${H}, 0, 108deg)`
-                  : wingsFolded
-                    ? `rotate3d(${(0.48 * S).toFixed(2)}, ${H}, 0, 94deg)`
-                    : `rotate3d(${(0.48 * S).toFixed(2)}, ${H}, 0, 0deg)`,
-                transition: 'transform 0.72s cubic-bezier(0.22, 1, 0.36, 1)',
-              }}
-              className="absolute inset-0"
-            >
-              <div
-                className="absolute inset-0 overflow-hidden"
+                className="absolute inset-0"
                 style={{
-                  clipPath: `polygon(0% 0%, 100% ${sPct}%, 96% 88%, 48% 100%)`,
-                  boxShadow: '8px 14px 24px rgba(32,18,6,0.3)',
+                  transformOrigin: '100% 0%',
+                  transformStyle: 'preserve-3d',
+                  transform: `rotate3d(${-K}, ${H}, 0, ${wingsSpread ? -68 : 0}deg)`,
+                  transition: 'transform 0.76s cubic-bezier(0.22, 1, 0.36, 1)',
                 }}
               >
+                {renderPaperPanel([[S, 0], [S - K, H], [0, H], [0, S]], 'left')}
+
+                {/* 2L-outer. Top-Left folded corner flap resting seamlessly on Wing deck */}
                 <div
-                  className="absolute top-0"
-                  style={{ left: -S, width: W, height: H }}
+                  className="absolute inset-0"
+                  style={{
+                    transformOrigin: '100% 0%',
+                    transformStyle: 'preserve-3d',
+                    transform: `rotate3d(-1, 1, 0, ${cornersFolded ? 174 : 0}deg)`,
+                    transition: 'transform 0.76s cubic-bezier(0.22, 1, 0.36, 1)',
+                  }}
                 >
-                  {renderParchmentFace(false)}
-                  {renderFoldedNoseCreaseHighlight()}
+                  {renderPaperPanel([[0, Yc], [S, 0], [0, S]], 'left', { backZ: 1.2 })}
                 </div>
               </div>
             </div>
-          </motion.div>
 
-          {/* Golden Stardust Nose Cone Sparkle on Takeoff */}
-          {isFlightPose && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.4 }}
-              animate={{ opacity: [0, 1, 0.75], scale: [0.4, 1.4, 1] }}
-              transition={{ duration: 0.5, ease: 'easeOut' }}
-              className="pointer-events-none absolute -top-3 h-8 w-8 rounded-full bg-[#FFE99C] blur-[3px] shadow-[0_0_26px_9px_rgba(245,196,108,0.88)]"
-              style={{ left: Math.round(W / 2 - 16) }}
-            />
+            {/* RIGHT HALF (Parented at center spine x = 0, folding upward toward viewer) */}
+            <div
+              className="absolute top-0 bottom-0 right-0"
+              style={{
+                width: S,
+                transformOrigin: 'left center',
+                transformStyle: 'preserve-3d',
+                transform: `rotateY(${centerFolded ? -76 : 0}deg)`,
+                transition: 'transform 0.78s cubic-bezier(0.22, 1, 0.36, 1)',
+              }}
+            >
+              {/* 1R. Right Fuselage Keel */}
+              {renderPaperPanel([[0, 0], [K, H], [0, H]], 'right')}
+
+              {/* 2R-inner. Nose corner sliver resting on Keel wall */}
+              <div
+                className="absolute inset-0"
+                style={{
+                  transformOrigin: '0% 0%',
+                  transformStyle: 'preserve-3d',
+                  transform: `rotate3d(-1, -1, 0, ${cornersFolded ? 174 : 0}deg)`,
+                  transition: 'transform 0.76s cubic-bezier(0.22, 1, 0.36, 1)',
+                }}
+              >
+                {renderPaperPanel([[0, 0], [S, 0], [S, Yc]], 'right', { backZ: 1.2 })}
+              </div>
+
+              {/* 3R. Right Outer Wing (unfolds outward +68deg from -76deg Keel -> -8deg V-dihedral) */}
+              <div
+                className="absolute inset-0"
+                style={{
+                  transformOrigin: '0% 0%',
+                  transformStyle: 'preserve-3d',
+                  transform: `rotate3d(${K}, ${H}, 0, ${wingsSpread ? 68 : 0}deg)`,
+                  transition: 'transform 0.76s cubic-bezier(0.22, 1, 0.36, 1)',
+                }}
+              >
+                {renderPaperPanel([[0, 0], [S, S], [S, H], [K, H]], 'right')}
+
+                {/* 2R-outer. Top-Right folded corner flap resting seamlessly on Wing deck */}
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    transformOrigin: '0% 0%',
+                    transformStyle: 'preserve-3d',
+                    transform: `rotate3d(-1, -1, 0, ${cornersFolded ? 174 : 0}deg)`,
+                    transition: 'transform 0.76s cubic-bezier(0.22, 1, 0.36, 1)',
+                  }}
+                >
+                  {renderPaperPanel([[0, 0], [S, Yc], [S, S]], 'right', { backZ: 1.2 })}
+                </div>
+              </div>
+            </div>
+
+            {/* Subtle Warm Nose Glint on Takeoff */}
+            {isFlightPose && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.45 }}
+                animate={{ opacity: [0, 0.95, 0.7], scale: [0.45, 1.25, 0.95] }}
+                transition={{ duration: 0.45, ease: 'easeOut' }}
+                className="pointer-events-none absolute -top-2.5 h-6 w-6 rounded-full bg-[#FFE99C] blur-[3px] shadow-[0_0_20px_6px_rgba(244,208,138,0.75)]"
+                style={{ left: Math.round(S - 12), transform: 'translateZ(6px)' }}
+              />
+            )}
+          </div>
+        )}
+      </motion.div>
+
+      {/* ── LAYER 4 (z-30 -> z-15 once settled): Front Burgundy V-Pocket + 4-Sided Gold Border ── */}
+      <motion.div
+        aria-hidden={envelopeDismissed}
+        initial={false}
+        animate={envAnimTarget}
+        transition={envTransition}
+        className="pointer-events-none absolute rounded-[14px] overflow-hidden"
+        style={{
+          left: Math.round((stageW - envW) / 2),
+          top: sealedEnvTop,
+          width: envW,
+          height: envH,
+          zIndex: letterInFront ? 15 : 30,
+        }}
+      >
+        <svg
+          className="w-full h-full"
+          viewBox="0 0 476 298"
+          preserveAspectRatio="none"
+          fill="none"
+        >
+          {/* Left Fold */}
+          <path
+            d="M0 4L238 168L0 298V4Z"
+            fill="#5E1221"
+            stroke="#C99B58"
+            strokeOpacity="0.42"
+            strokeWidth="1.2"
+          />
+          {/* Right Fold */}
+          <path
+            d="M476 4L238 168L476 298V4Z"
+            fill="#520F1C"
+            stroke="#C99B58"
+            strokeOpacity="0.42"
+            strokeWidth="1.2"
+          />
+          {/* Bottom Overlapping Fold */}
+          <path
+            d="M0 298L190 134C216 116 260 116 286 134L476 298H0Z"
+            fill="#691425"
+            stroke="#C99B58"
+            strokeOpacity="0.68"
+            strokeWidth="1.5"
+          />
+        </svg>
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 rounded-[14px] border-x-[1.5px] border-b-[1.5px] border-t-0 border-[#D9A44E]"
+        />
+      </motion.div>
+
+      {/* ── LAYER 5 (z-50): Interactive Wax Seal & Address Label + Crack Burst ── */}
+      {(isSealed || (isOpening && openPhase === 'crack')) && (
+        <motion.div
+          initial={false}
+          animate={envAnimTarget}
+          transition={envTransition}
+          className="pointer-events-none absolute overflow-visible"
+          style={{
+            left: Math.round((stageW - envW) / 2),
+            top: sealedEnvTop,
+            width: envW,
+            height: envH,
+            zIndex: 50,
+          }}
+        >
+          {isSealed && (
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+              <div className="text-[10px] tracking-[0.22em] uppercase text-[#FFE8B8]/85 font-semibold mb-[16px] -mt-[10px]">
+                GỬI RIÊNG ANH
+              </div>
+
+              <div className="relative flex items-center justify-center">
+                {!staticMode && (
+                  <motion.span
+                    aria-hidden="true"
+                    animate={{ scale: [1, 1.32, 1.42], opacity: [0.65, 0.25, 0] }}
+                    transition={{ duration: 1.9, repeat: Infinity, ease: 'easeOut' }}
+                    className={`pointer-events-none absolute rounded-full border-2 border-[#F4D08A] ${
+                      compact ? 'w-[74px] h-[74px]' : 'w-[94px] h-[94px]'
+                    }`}
+                  />
+                )}
+                <motion.button
+                  type="button"
+                  onClick={!staticMode ? onOpenSeal : undefined}
+                  disabled={staticMode}
+                  aria-label="Chạm dấu sáp đỏ để mở bức thư"
+                  whileHover={staticMode ? undefined : { scale: 1.07 }}
+                  whileTap={staticMode ? undefined : { scale: 0.94 }}
+                  className={`pointer-events-auto cursor-pointer relative rounded-full border-[2.5px] border-[#F4D08A] flex items-center justify-center transition-shadow disabled:cursor-default ${
+                    compact ? 'w-[74px] h-[74px]' : 'w-[94px] h-[94px]'
+                  }`}
+                  style={{
+                    background:
+                      'radial-gradient(circle at 35% 32%, #D43B54 0%, #9E1F34 56%, #660F1E 100%)',
+                    boxShadow: '0 0 42px rgba(244, 208, 138, 0.5)',
+                  }}
+                >
+                  <div
+                    className={`rounded-full border border-[#F4D08A]/80 flex items-center justify-center ${
+                      compact ? 'w-[58px] h-[58px]' : 'w-[74px] h-[74px]'
+                    }`}
+                  >
+                    <span
+                      className={`font-serif italic font-semibold text-[#FFF2CF] ${
+                        compact ? 'text-[16px]' : 'text-[21px]'
+                      }`}
+                    >
+                      {COUPLE_META.sealInitials}
+                    </span>
+                  </div>
+                </motion.button>
+              </div>
+            </div>
+          )}
+
+          {isOpening && openPhase === 'crack' && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <motion.div
+                initial={{ scale: 1, opacity: 1, rotate: 0 }}
+                animate={{ scale: [1, 1.24, 0.15], opacity: [1, 1, 0], rotate: 24 }}
+                transition={{ duration: 0.38, ease: 'easeOut' }}
+                className={`rounded-full border-[2.5px] border-[#F4D08A] flex items-center justify-center ${
+                  compact ? 'w-[74px] h-[74px]' : 'w-[94px] h-[94px]'
+                }`}
+                style={{
+                  background:
+                    'radial-gradient(circle at 35% 32%, #D43B54 0%, #9E1F34 56%, #660F1E 100%)',
+                }}
+              >
+                <span className="font-serif italic font-semibold text-[#FFF2CF]">
+                  {COUPLE_META.sealInitials}
+                </span>
+              </motion.div>
+
+              {WAX_PARTICLES.map((p) => (
+                <motion.span
+                  key={p.id}
+                  initial={{ x: 0, y: 0, scale: 1, opacity: 1 }}
+                  animate={{ x: p.dx, y: p.dy, scale: 0.1, opacity: 0 }}
+                  transition={{ duration: 0.55, ease: 'easeOut' }}
+                  className="absolute rounded-full"
+                  style={{
+                    width: p.size,
+                    height: p.size,
+                    backgroundColor: p.color,
+                    boxShadow: `0 0 8px ${p.color}`,
+                  }}
+                />
+              ))}
+            </div>
           )}
         </motion.div>
-      </motion.div>
+      )}
       </div>
     </div>
   );

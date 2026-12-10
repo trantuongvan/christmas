@@ -29,7 +29,7 @@ export const AmbientSnow: React.FC<AmbientSnowProps> = ({
     tint === 'gold' ? '#FFE9B8' : tint === 'emerald' ? '#A8F0D8' : '#C8DCFF';
 
   return (
-    <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
+    <div aria-hidden="true" className="absolute inset-0 pointer-events-none overflow-hidden z-0">
       <svg
         width="100%"
         height="100%"
