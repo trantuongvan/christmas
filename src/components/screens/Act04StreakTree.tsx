@@ -160,8 +160,6 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
       id: `mem-${drawerYear}-${Date.now()}`,
       year: drawerYear,
       title: formTitle.trim() || `Kỷ niệm Noel ${drawerYear}`,
-      dateLabel: `24 · 12 · ${drawerYear}`,
-      location: activeMemory.location || 'Hai đứa mình',
       note: formNote.trim() || activeMemory.note,
       imageSrc: formImage || activeMemory.imageSrc,
       isUserAdded: true,
@@ -471,9 +469,6 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
               <MemoryPhotos key={activeMemory.year} memory={activeMemory} />
 
               <div className="flex-1 text-center sm:text-left">
-                <div className="editorial-eyebrow text-[#94DFC7] mb-[6px]">
-                  {activeMemory.dateLabel} · {activeMemory.location}
-                </div>
                 <h3
                   id="memory-drawer-title"
                   className={`font-serif font-semibold text-[#FFF6E5] mb-[8px] ${
