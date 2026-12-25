@@ -16,14 +16,6 @@ interface DoorOpenSequenceProps {
   onEnterHouse?: () => void;
 }
 
-const STAGE_CAPTIONS: Record<DoorStage, string> = {
-  expanding: 'Đang bước lại gần cửa gỗ...',
-  unchaining: 'Tháo chốt xích & vặn tay nắm...',
-  swinging: 'Cánh cửa từ từ hé mở...',
-  waiting: 'Em đang đợi ở ngưỡng cửa',
-  entering: 'Đang bước vào nhà...',
-};
-
 export const DoorOpenSequence: React.FC<DoorOpenSequenceProps> = ({
   isMobile = false,
   staticMode = false,
@@ -117,23 +109,6 @@ export const DoorOpenSequence: React.FC<DoorOpenSequenceProps> = ({
         }}
       />
 
-      {/* Top narrative status pill */}
-      <motion.div
-        initial={{ opacity: 0, y: -12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="relative z-30 mb-3 sm:mb-4 inline-flex items-center gap-2 rounded-full border border-[#E5C158]/35 bg-[#0E131D]/85 backdrop-blur-md px-3.5 py-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.45)] max-w-full"
-      >
-        <span
-          className={`h-2 w-2 rounded-full shrink-0 transition-colors duration-500 ${
-            isWaitingOrEntering ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]' : 'bg-[#F0CF70] animate-pulse'
-          }`}
-        />
-        <span className="text-[11px] sm:text-xs font-medium tracking-wide text-[#F6E8C6] text-center">
-          {STAGE_CAPTIONS[stage]}
-        </span>
-      </motion.div>
-
       {/* Main Architectural Cabin Doorway Stage */}
       <motion.div
         initial={{ scale: staticMode ? 1 : 0.68, y: staticMode ? 0 : 28, opacity: staticMode ? 1 : 0.65 }}
@@ -201,7 +176,7 @@ export const DoorOpenSequence: React.FC<DoorOpenSequenceProps> = ({
                 className="pointer-events-none absolute bottom-3 left-3 right-3 z-40 rounded-2xl border border-[#F2D583]/65 bg-[#1B110B]/92 backdrop-blur-md px-3 py-1.5 sm:px-3.5 sm:py-2 text-center shadow-[0_12px_30px_rgba(0,0,0,0.65)]"
               >
                 <p className="text-[11px] sm:text-xs font-medium text-[#FFF3D6] leading-snug">
-                  &ldquo;Đạt hết rồi đó! Vào nhà đi anh kẻo ngoài kia tuyết lạnh~&rdquo;
+                  Ok let&apos;s go
                 </p>
               </motion.div>
             )}
@@ -290,7 +265,7 @@ export const DoorOpenSequence: React.FC<DoorOpenSequenceProps> = ({
                 transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                 className="btn-gold-primary group relative inline-flex items-center gap-2.5 rounded-full px-6 sm:px-7 py-3 sm:py-3.5 text-sm sm:text-base font-semibold cursor-pointer"
               >
-                <span>Bước qua ngưỡng cửa</span>
+                <span>Let&apos;s go</span>
                 <svg
                   width="18"
                   height="18"

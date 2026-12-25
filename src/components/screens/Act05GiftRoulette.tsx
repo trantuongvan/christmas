@@ -1,27 +1,16 @@
-import React, { useCallback, useId, useRef, useState } from 'react';
+import React, { useId, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { GIFTS, resolveFixedGift } from '../../config/christmasConfig';
-import { GiftItem, ScreenCommonProps } from '../../types/christmas';
+import { ScreenCommonProps } from '../../types/christmas';
 import { AmbientSnow } from '../AmbientSnow';
 import { SantaCelebration, SIU_CONTACT_MS } from '../animations/SantaCelebration';
 import { BoyfriendGiftIconSvg } from '../GiftVisuals';
-import { ActProgressFooter, PhoneHomeIndicator, PhoneStatusBar, getScreenRootClass } from '../ScreenChrome';
-
-interface Act05Props extends ScreenCommonProps {
-  onSpinComplete?: (gift: GiftItem) => void;
-}
+import { ActProgress, PhoneHomeIndicator, PhoneStatusBar, getScreenRootClass } from '../ScreenChrome';
 
 type SpinPhase = 'ready' | 'spinning' | 'result';
 
 const SECTOR_ANGLE = 360 / GIFTS.length;
 const SECTOR_COLORS = ['#762C3B', '#1D493A', '#674135', '#642537', '#264B3E'];
-const SECTOR_LABELS: Record<GiftItem['iconType'], string> = {
-  sneaker: 'Sneaker',
-  keyboard: 'Bàn phím',
-  watch: 'Đồng hồ',
-  perfume: 'Nước hoa',
-  headphone: 'Tai nghe',
-};
 const PARTICLE_COLORS = ['#ffe9ae', '#e08b97', '#b7dfc6'];
 
 function wheelPoint(angle: number, radius: number) {
@@ -29,17 +18,16 @@ function wheelPoint(angle: number, radius: number) {
   return { x: 200 + radius * Math.sin(radians), y: 200 - radius * Math.cos(radians) };
 }
 
-function WheelSanta({ phase, still, onComplete }: {
+function WheelSanta({ phase, still }: {
   phase: SpinPhase;
   still: boolean;
-  onComplete: () => void;
 }) {
   const celebrating = phase === 'result';
   const contactDelay = SIU_CONTACT_MS / 1000;
 
   return (
     <div className="wheel-santa" aria-hidden="true">
-      <SantaCelebration celebrating={celebrating} still={still} onComplete={onComplete} />
+      <SantaCelebration celebrating={celebrating} still={still} />
 
       {celebrating && (
         <>
@@ -79,17 +67,14 @@ function WheelSanta({ phase, still, onComplete }: {
   );
 }
 
-export const Act05GiftRoulette: React.FC<Act05Props> = ({
+export const Act05GiftRoulette: React.FC<ScreenCommonProps> = ({
   isMobile = false,
   staticMode = false,
   showDeviceChrome = false,
   hasPreviewBar = false,
-  onSpinComplete,
 }) => {
   const [gift] = useState(resolveFixedGift);
   const [phase, setPhase] = useState<SpinPhase>('ready');
-  const onSpinCompleteRef = useRef(onSpinComplete);
-  onSpinCompleteRef.current = onSpinComplete;
   const reducedMotion = useReducedMotion() === true;
   const rimGradientId = useId();
   const snowPatternId = useId();
@@ -100,7 +85,6 @@ export const Act05GiftRoulette: React.FC<Act05Props> = ({
   const rotation = phase === 'ready' ? 0 : landingAngle;
   const spinTransition = { duration: reducedMotion ? 0 : 4.35, ease: [0.13, 0.65, 0.15, 1] as const };
 
-  const completeCelebration = useCallback(() => onSpinCompleteRef.current?.(gift), [gift]);
 
   const spin = () => {
     if (staticMode || phase !== 'ready') return;
@@ -116,7 +100,7 @@ export const Act05GiftRoulette: React.FC<Act05Props> = ({
 
       <div className="wheel-layout relative z-10 mx-auto flex w-full max-w-[1280px] flex-1 flex-col justify-between">
         <header className="scene-heading flex items-center justify-between gap-2">
-          <span className="editorial-eyebrow text-[#FAD4DC]">05 / 07 · Vòng quay Giáng Sinh</span>
+          <ActProgress activeStep={5} />
           <span className="shrink-0 text-xs font-medium text-[#F4D08A]">{result ? 'Đã chốt quà' : '1 lượt'}</span>
         </header>
 
@@ -191,7 +175,7 @@ export const Act05GiftRoulette: React.FC<Act05Props> = ({
                       style={{ left: `${point.x / 4}%`, top: `${point.y / 4}%`, opacity: result && index !== giftIndex ? 0.6 : 1 }}
                     >
                       <div className="wheel-sector-icon"><BoyfriendGiftIconSvg type={item.iconType} highlight /></div>
-                      <span>{SECTOR_LABELS[item.iconType]}</span>
+                      <span>{item.name}</span>
                     </motion.div>
                   );
                 })}
@@ -214,7 +198,7 @@ export const Act05GiftRoulette: React.FC<Act05Props> = ({
                 {result ? <span aria-hidden="true">✦</span> : phase === 'spinning' ? 'Đang quay' : 'Quay'}
               </button>
             </div>
-            <WheelSanta phase={phase} still={staticMode || reducedMotion} onComplete={completeCelebration} />
+            <WheelSanta phase={phase} still={staticMode || reducedMotion} />
           </div>
 
           <div className="wheel-status" role="status" aria-atomic="true">
@@ -237,16 +221,7 @@ export const Act05GiftRoulette: React.FC<Act05Props> = ({
           </div>
         </div>
 
-        {isMobile ? (
-          showDeviceChrome && <PhoneHomeIndicator barClass="bg-[#6E3B49]" />
-        ) : (
-          <ActProgressFooter
-            activeStep={5}
-            label="05 / 07 · Vòng quay Giáng Sinh"
-            inactiveDotClass="bg-[#4E2832]"
-            textClass="text-[#C89AA3]"
-          />
-        )}
+        {isMobile && showDeviceChrome && <PhoneHomeIndicator barClass="bg-[#6E3B49]" />}
       </div>
     </div>
   );

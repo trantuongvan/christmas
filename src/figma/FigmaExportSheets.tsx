@@ -1,19 +1,16 @@
 import React from 'react';
-import { DEFAULT_MEMORIES, resolveFixedGift } from '../config/christmasConfig';
+import { DEFAULT_MEMORIES } from '../config/christmasConfig';
 import { Act01OutsideDoor } from '../components/screens/Act01OutsideDoor';
 import { Act02GatekeeperQuiz } from '../components/screens/Act02GatekeeperQuiz';
 import { Act03WaxLetter } from '../components/screens/Act03WaxLetter';
 import { Act04StreakTree } from '../components/screens/Act04StreakTree';
 import { Act05GiftRoulette } from '../components/screens/Act05GiftRoulette';
-import { Act06UnboxClimax } from '../components/screens/Act06UnboxClimax';
-import { Act07GrandReveal } from '../components/screens/Act07GrandReveal';
 
 interface FigmaExportSheetsProps {
   mode: 'desktop' | 'mobile' | 'v2-update';
 }
 
 export const FigmaExportSheets: React.FC<FigmaExportSheetsProps> = ({ mode }) => {
-  const fixedGift = resolveFixedGift();
   const noop = () => {};
 
   // Single combined update sheet containing BOTH 6 updated Desktop frames (1440x900)
@@ -206,19 +203,6 @@ export const FigmaExportSheets: React.FC<FigmaExportSheetsProps> = ({ mode }) =>
 
       <section className={screenBoxClass} aria-label="05 - Kho Quà Bí Mật">
         <Act05GiftRoulette isMobile={isMobile} staticMode showDeviceChrome={isMobile} />
-      </section>
-
-      <section className={screenBoxClass} aria-label="06 - Cao Trào Mở Hộp">
-        <Act06UnboxClimax isMobile={isMobile} staticMode showDeviceChrome={isMobile} />
-      </section>
-
-      <section className={screenBoxClass} aria-label="07 - Trao Quà Thật">
-        <Act07GrandReveal
-          isMobile={isMobile}
-          staticMode
-          showDeviceChrome={isMobile}
-          gift={fixedGift}
-        />
       </section>
     </main>
   );

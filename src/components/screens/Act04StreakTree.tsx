@@ -1,3 +1,5 @@
+import { albumLink } from '../../useMemories';
+import { MemoryCamera } from '../MemoryCamera';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { MemoryEntry, ScreenCommonProps } from '../../types/christmas';
@@ -7,7 +9,7 @@ import {
   TreeScreenAnchors,
 } from '../three/LuxuryChristmasTree3D';
 import {
-  ActProgressFooter,
+  ActProgress,
   PhoneHomeIndicator,
   PhoneStatusBar,
   getScreenRootClass,
@@ -24,6 +26,9 @@ type TreeSequenceStage =
 
 interface Act04Props extends ScreenCommonProps {
   memories: MemoryEntry[];
+  storageFailed?: boolean;
+  syncStatus?: string;
+  onSync?: () => void;
   onSaveMemory: (entry: MemoryEntry) => void;
   initialOpenMemoryYear?: number | null;
   initialTreeStage?: 'ready' | 'santa-delivered';
@@ -36,6 +41,9 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
   showDeviceChrome = false,
   hasPreviewBar = false,
   memories,
+  storageFailed,
+  syncStatus,
+  onSync,
   onSaveMemory,
   initialOpenMemoryYear = null,
   initialTreeStage = 'ready',
@@ -148,6 +156,7 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
     e.preventDefault();
     if (!drawerYear) return;
     onSaveMemory({
+      ...activeMemory,
       id: `mem-${drawerYear}-${Date.now()}`,
       year: drawerYear,
       title: formTitle.trim() || `Kỷ niệm Noel ${drawerYear}`,
@@ -227,8 +236,7 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
                 type="button"
                 onClick={() => {
                   if (staticMode || !orb.visible) return;
-                  if (is2026 && !lit2026) handleIgnite2026();
-                  else openYearMemory(orb.year);
+                  openYearMemory(orb.year);
                 }}
                 aria-label={`Kỷ niệm năm ${orb.year}`}
                 style={{
@@ -374,7 +382,7 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
               ))}
             </div>
             <div className="flex items-center gap-3">
-              <span className="editorial-eyebrow text-[#7BE0BE]">
+              <span className="hidden sm:inline editorial-eyebrow text-[#7BE0BE]">
                 Năm {activeMemory.year}
               </span>
               {!staticMode && (
@@ -390,7 +398,9 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
             </div>
           </div>
 
-          {editMode && !staticMode ? (
+          {activeMemory.year === 2026 ? (
+            <MemoryCamera memory={activeMemory} onSave={onSaveMemory} />
+          ) : editMode && !staticMode ? (
             <form
               onSubmit={handleSaveForm}
               className={`grid gap-[16px] my-auto ${
@@ -458,26 +468,7 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
                 isMobile ? 'flex-col gap-[12px]' : 'gap-[28px]'
               }`}
             >
-              <div
-                className={`rounded-[12px] bg-[#FAF3E6] shadow-2xl shrink-0 -rotate-2 ${
-                  isMobile ? 'w-[172px] p-[9px] pb-[14px]' : 'w-[228px] p-[12px] pb-[18px]'
-                }`}
-              >
-                <div
-                  className={`w-full rounded-[6px] overflow-hidden mb-[8px] ${
-                    isMobile ? 'h-[138px]' : 'h-[196px]'
-                  }`}
-                >
-                  <img
-                    src={activeMemory.imageSrc}
-                    alt={activeMemory.title}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="font-script text-[18px] text-[#4A1722] text-center">
-                  Noel {activeMemory.year} ♥
-                </div>
-              </div>
+              <MemoryPhotos key={activeMemory.year} memory={activeMemory} />
 
               <div className="flex-1 text-center sm:text-left">
                 <div className="editorial-eyebrow text-[#94DFC7] mb-[6px]">
@@ -517,6 +508,30 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
             </div>
           )}
 
+          {syncStatus && (
+            <div role="status" className="text-center text-xs text-[#94DFC7]">
+              <span>{syncStatus}</span>
+              {syncStatus === 'Đã đồng bộ' && <CopyAlbumLink />}
+              {!albumLink && (
+                <button type="button" className="ml-2 underline text-[#F4D08A]" onClick={() => {
+                  const input = window.prompt('Dán liên kết album riêng để kết nối. Trang sẽ tải lại.');
+                  if (!input) return;
+                  const match = input.trim().match(/#album=([a-f0-9-]{36})$/i);
+                  if (!match) return window.alert('Liên kết album không hợp lệ.');
+                  location.hash = 'album=' + match[1];
+                  location.reload();
+                }}>Kết nối album</button>
+              )}
+              {syncStatus === 'Chưa đồng bộ' && (
+                <button type="button" onClick={onSync} className="ml-2 underline text-[#F4D08A]">Thử lại</button>
+              )}
+            </div>
+          )}
+          {storageFailed && activeMemory.isUserAdded && (
+            <p role="alert" className="text-center text-sm text-[#F4D08A]">
+              Trình duyệt không lưu được kỷ niệm. Thay đổi có thể mất khi tải lại trang.
+            </p>
+          )}
           <div className="pt-[12px] mt-[10px] border-t border-white/[0.08] flex justify-center sm:justify-end">
             <button
               type="button"
@@ -555,9 +570,7 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
 
         <div className="relative z-10 w-full max-w-[440px] mx-auto flex-1 flex flex-col justify-between gap-2">
           <div className="flex items-center justify-between gap-2 mt-[4px]">
-            <span className="editorial-eyebrow text-[#7BE0BE]">
-              04 / 07 · Cây thông
-            </span>
+            <ActProgress activeStep={4} />
             <span className="text-[11px] font-medium text-[#F4D08A]/90">
               Chuỗi {lit2026 ? 4 : 3} mùa
             </span>
@@ -583,8 +596,7 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
                     key={yr}
                     type="button"
                     onClick={() => {
-                      if (yr === 2026 && !lit2026) handleIgnite2026();
-                      else openYearMemory(yr);
+                      openYearMemory(yr);
                     }}
                     className={`min-h-[44px] py-[6px] rounded-full border text-[13px] font-semibold cursor-pointer transition-colors ${
                       isLit
@@ -647,9 +659,7 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
     <div className={rootClass} data-scene="tree" data-layout={isMobile ? 'compact' : 'wide'}>
       <div className="relative z-10 w-full max-w-[1280px] mx-auto flex-1 flex flex-col justify-between gap-3">
         <div className="flex items-center justify-between gap-3 scene-heading flex-wrap">
-          <span className="editorial-eyebrow text-[#F4D08A]">
-            04 / 07 · Chuỗi {lit2026 ? 4 : 3} mùa 2023 → 2026
-          </span>
+          <ActProgress activeStep={4} />
 
           <div className="flex items-center gap-[8px] flex-wrap justify-center">
             {[2023, 2024, 2025, 2026].map((yr) => {
@@ -659,8 +669,7 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
                   key={yr}
                   type="button"
                   onClick={() => {
-                    if (yr === 2026 && !lit2026) handleIgnite2026();
-                    else openYearMemory(yr);
+                    openYearMemory(yr);
                   }}
                   className={`min-h-[34px] px-[14px] py-[5px] rounded-full border text-[12px] font-semibold cursor-pointer transition-colors ${
                     isLit
@@ -721,17 +730,51 @@ export const Act04StreakTree: React.FC<Act04Props> = ({
             </div>
           )}
         </div>
-
-        <ActProgressFooter
-          activeStep={4}
-          label="04 / 07 · Cây Thông Pha Lê"
-          inactiveDotClass="bg-[#1F4A3E]"
-          textClass="text-[#88B8A7]"
-          labelClass="text-[#F4FFF9]"
-        />
       </div>
 
       {drawerYear !== null && renderDraftMemoryModal()}
     </div>
   );
 };
+
+function MemoryPhotos({ memory }: { memory: MemoryEntry }) {
+  const [index, setIndex] = useState(0);
+  const photos = [memory.imageSrc, ...(memory.extraImages ?? [])];
+  const move = (delta: number) => setIndex((i) => (i + delta + photos.length) % photos.length);
+
+  return (
+    <figure className="w-[min(100%,31dvh,280px)] shrink-0 rounded-xl bg-[#FAF3E6] p-2 pb-1 text-[#4A1722] shadow-2xl">
+      <img
+        src={photos[index]}
+        alt={`Noel ${memory.year} · Ảnh ${index + 1} trên ${photos.length}`}
+        className="aspect-[3/4] w-full rounded-md object-contain"
+      />
+      <figcaption className="flex min-h-10 items-center justify-center gap-2">
+        {photos.length > 1 ? (
+          <>
+            <button type="button" aria-label="Ảnh trước" className="h-10 w-10 rounded-full text-2xl hover:bg-black/5" onClick={() => move(-1)}>‹</button>
+            <span aria-live="polite" className="text-sm tabular-nums">{index + 1} / {photos.length}</span>
+            <button type="button" aria-label="Ảnh sau" className="h-10 w-10 rounded-full text-2xl hover:bg-black/5" onClick={() => move(1)}>›</button>
+          </>
+        ) : <span className="font-script text-lg">Noel {memory.year} ♥</span>}
+      </figcaption>
+    </figure>
+  );
+}
+
+function CopyAlbumLink() {
+  const [copied, setCopied] = useState(false);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(albumLink);
+      setCopied(true);
+    } catch {
+      window.prompt('Sao chép liên kết riêng. Người có liên kết có thể xem và sửa ảnh.', albumLink);
+    }
+  }
+  return (
+    <button type="button" className="ml-2 underline text-[#F4D08A]" onClick={copy}>
+      {copied ? 'Đã sao chép' : 'Sao chép link riêng'}
+    </button>
+  );
+}

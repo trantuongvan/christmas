@@ -1,13 +1,12 @@
-export type ActId = '01' | '02' | '03' | '04' | '05' | '06' | '07';
+export type ActId = '01' | '02' | '03' | '04' | '05';
 
 export interface QuizQuestion {
   id: string;
   badge: string;
   question: string;
   options: [string, string, string, string];
-  correctIndex: number;
-  wrongSass: string;
-  rightPraise: string;
+  optionImages?: [string, string, string, string];
+  correctIndex: number | 'all';
 }
 
 export interface MemoryEntry {
@@ -18,6 +17,7 @@ export interface MemoryEntry {
   location: string;
   note: string;
   imageSrc: string;
+  extraImages?: string[];
   isUserAdded?: boolean;
 }
 
@@ -27,7 +27,7 @@ export interface GiftItem {
   subtitle: string;
   tag: string;
   note: string;
-  iconType: 'sneaker' | 'keyboard' | 'watch' | 'perfume' | 'headphone';
+  iconType: 'wig' | 'figure' | 'ticket' | 'uniqlo' | 'perfume';
 }
 
 export interface ScreenCommonProps {

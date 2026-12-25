@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { ScreenCommonProps } from '../../types/christmas';
 import { UnifiedWaxLetter, WaxLetterStage } from '../animations/UnifiedWaxLetter';
 import {
-  ActProgressFooter,
+  ActProgress,
   PhoneHomeIndicator,
   PhoneStatusBar,
   getScreenRootClass,
@@ -23,9 +23,6 @@ export const Act03WaxLetter: React.FC<Act03Props> = ({
   onNext,
 }) => {
   const [stage, setStage] = useState<WaxLetterStage>(initialLetterStage);
-  const [foldLabel, setFoldLabel] = useState<string>(
-    'Vuốt nếp gấp dọc giữa chính lá thư này...'
-  );
   const openTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -81,9 +78,7 @@ export const Act03WaxLetter: React.FC<Act03Props> = ({
                   className="w-full h-full rounded-[5px] object-cover"
                 />
               </div>
-              <span className="editorial-eyebrow text-[#FAD4DC]">
-                03 / 07 · Trong phòng ấm
-              </span>
+              <ActProgress activeStep={3} />
             </div>
 
             <span className="text-[11px] text-[#E8C8B4]/80 shrink-0">
@@ -99,14 +94,11 @@ export const Act03WaxLetter: React.FC<Act03Props> = ({
             <h1 className="scene-title font-serif text-[21px] leading-[1.2] font-semibold text-[#FFF6E5]">
               {isSealedOrOpening ? (
                 <>
-                  Vào nhà rồi nè,{' '}
-                  <span className="italic text-[#F4D08A]">mở thư chờ anh nhé.</span>
+                  Chuyên mục{' '}
+                  <span className="italic text-[#F4D08A]">mở thư</span>
                 </>
               ) : (
-                <>
-                  Qua ải rồi nè,{' '}
-                  <span className="italic text-[#F4D08A]">đọc thư nhỏ của em đi.</span>
-                </>
+                <span className="italic text-[#F4D08A]">Đọc đê</span>
               )}
             </h1>
             {stage === 'sealed' && (
@@ -124,36 +116,24 @@ export const Act03WaxLetter: React.FC<Act03Props> = ({
               staticMode={staticMode}
               onOpenSeal={handleOpenSeal}
               onFlightComplete={onNext}
-              onFoldStageChange={setFoldLabel}
             />
           </div>
 
-          {/* Bottom CTA / Live Origami Fold Indicator */}
-          <div className="flex flex-col items-center gap-[10px]">
+          {/* Bottom CTA */}
+          <div className="flex min-h-[48px] flex-col items-center gap-[10px]">
             {stage === 'sealed' ? (
               <div className="min-h-[36px]" />
             ) : stage === 'opening' ? (
               <div className="text-center text-[12px] font-medium text-[#FFE8B8]/90 py-[10px]">
                 Đang bật dấu sáp &amp; rút thư...
               </div>
-            ) : isFolding ? (
-              <motion.div
-                key={foldLabel}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.22 }}
-                className="w-full py-[11px] px-4 rounded-full border border-[rgba(244,208,138,0.28)] bg-[#190C11]/82 backdrop-blur-md text-center text-[12px] font-medium text-[#F5E6C4] flex items-center justify-center gap-2"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-[#F5D77E] animate-ping shrink-0" />
-                <span>{foldLabel}</span>
-              </motion.div>
-            ) : (
+            ) : isFolding ? null : (
               <button
                 type="button"
                 onClick={handleFoldAndFly}
                 className="btn-gold-primary w-full min-h-[48px] py-[13.5px] rounded-full text-[13.5px] font-bold cursor-pointer"
               >
-                Gấp máy bay &amp; Thắp cây thông
+                Let&apos;s go
               </button>
             )}
             {showDeviceChrome && <PhoneHomeIndicator barClass="bg-[#6E3B49]" />}
@@ -195,11 +175,9 @@ export const Act03WaxLetter: React.FC<Act03Props> = ({
 
       <div className="relative z-10 w-full max-w-[1280px] mx-auto flex-1 flex flex-col justify-between gap-4">
         <div className="flex items-center justify-between gap-3 scene-heading">
-          <span className="editorial-eyebrow text-[#F4D08A]">
-            03 / 07 · Bên lò sưởi ấm
-          </span>
+          <ActProgress activeStep={3} />
           <span className="text-[12px] text-[#E6C2CA]/80">
-            {isFolding ? 'Đang gấp lá thư thành máy bay' : '24°C'}
+            24°C
           </span>
         </div>
 
@@ -226,21 +204,18 @@ export const Act03WaxLetter: React.FC<Act03Props> = ({
               <h1 className="scene-title font-serif text-[clamp(26px,2.8vw,38px)] leading-[1.2] font-semibold text-[#FFF6E5] mb-[10px]">
                 {isSealedOrOpening ? (
                   <>
-                    Có bức thư niêm phong,<br />
-                    <span className="italic text-[#F4D08A]">tự tay anh kéo ra nhé.</span>
+                    Chuyên mục{' '}
+                    <span className="italic text-[#F4D08A]">mở thư</span>
                   </>
                 ) : (
-                  <>
-                    Qua ải rồi nè,<br />
-                    <span className="italic text-[#F4D08A]">đọc bức thư nhỏ của em đi.</span>
-                  </>
+                  <span className="italic text-[#F4D08A]">Đọc đê</span>
                 )}
               </h1>
-              <p className="text-[14.5px] leading-[1.65] text-[#DFC4CA]/85 font-light max-w-[360px]">
-                {isSealedOrOpening
-                  ? 'Chạm dấu sáp đỏ trên phong bì để rút lá thư ra.'
-                  : 'Viết ngắn gọn kiểu em thôi, đọc xong mình thắp cây thông.'}
-              </p>
+              {isSealedOrOpening && (
+                <p className="text-[14.5px] leading-[1.65] text-[#DFC4CA]/85 font-light max-w-[360px]">
+                  Chạm dấu sáp đỏ trên phong bì để rút lá thư ra.
+                </p>
+              )}
             </div>
           </motion.div>
 
@@ -252,7 +227,6 @@ export const Act03WaxLetter: React.FC<Act03Props> = ({
               staticMode={staticMode}
               onOpenSeal={handleOpenSeal}
               onFlightComplete={onNext}
-              onFoldStageChange={setFoldLabel}
             />
 
             <div className="mt-[10px] min-h-[52px] flex items-center justify-center">
@@ -262,37 +236,18 @@ export const Act03WaxLetter: React.FC<Act03Props> = ({
                 <span className="text-[13px] font-medium text-[#FFE8B8]/90">
                   Đang bật dấu sáp &amp; rút thư...
                 </span>
-              ) : isFolding ? (
-                <motion.div
-                  key={foldLabel}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.22 }}
-                  className="inline-flex items-center gap-2.5 rounded-full border border-[rgba(244,208,138,0.28)] bg-[#1B0D13]/85 backdrop-blur-md px-5 py-2.5 text-[13px] font-medium text-[#F5E6C4] shadow-xl"
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#F5D77E] animate-ping" />
-                  <span>{foldLabel}</span>
-                </motion.div>
-              ) : (
+              ) : isFolding ? null : (
                 <button
                   type="button"
                   onClick={handleFoldAndFly}
                   className="btn-gold-primary min-h-[48px] px-[34px] py-[13.5px] rounded-full text-[14.5px] font-bold cursor-pointer"
                 >
-                  Gấp máy bay &amp; Thắp cây thông
+                  Let&apos;s go
                 </button>
               )}
             </div>
           </div>
         </div>
-
-        <ActProgressFooter
-          activeStep={3}
-          label="03 / 07 · Bức Thư Dấu Sáp"
-          inactiveDotClass="bg-[#5C2B37]"
-          textClass="text-[#C89AA3]"
-          labelClass="text-[#FAF3E6]"
-        />
       </div>
     </div>
   );

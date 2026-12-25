@@ -18,8 +18,6 @@ const ACTS: { id: ActId; label: string }[] = [
   { id: '03', label: 'Thư' },
   { id: '04', label: 'Cây' },
   { id: '05', label: 'Quay' },
-  { id: '06', label: 'Mở' },
-  { id: '07', label: 'Quà' },
 ];
 
 export const PreviewShell: React.FC<PreviewShellProps> = ({

@@ -4,7 +4,6 @@ import { useEffect } from 'react';
 const TAKEOFF_MS = 460;
 export const SIU_CONTACT_MS = 1270;
 const SIU_SETTLE_MS = 1450;
-const SIU_HOLD_MS = 1150;
 
 const CELEBRATION = [
   { at: 0, pose: '/assets/santa-siu-ready.webp' },
@@ -30,11 +29,9 @@ function SantaFrame({ src, activePose }: { src: string; activePose: MotionValue<
 export function SantaCelebration({
   celebrating,
   still,
-  onComplete,
 }: {
   celebrating: boolean;
   still: boolean;
-  onComplete: () => void;
 }) {
   const clock = useMotionValue(0);
   const activePose = useTransform(clock, (elapsed) => {
@@ -65,28 +62,18 @@ export function SantaCelebration({
       return;
     }
 
-    let holdTimer: number | undefined;
-    const hold = () => {
-      holdTimer = window.setTimeout(onComplete, SIU_HOLD_MS);
-    };
-
     if (still) {
       clock.set(SIU_SETTLE_MS);
-      hold();
-    } else {
-      clock.set(0);
+      return;
     }
-    const sequence = still ? null : animate(clock, SIU_SETTLE_MS, {
+    clock.set(0);
+    const sequence = animate(clock, SIU_SETTLE_MS, {
       duration: SIU_SETTLE_MS / 1000,
       ease: 'linear',
-      onComplete: hold,
     });
 
-    return () => {
-      sequence?.stop();
-      if (holdTimer !== undefined) window.clearTimeout(holdTimer);
-    };
-  }, [celebrating, clock, onComplete, still]);
+    return () => sequence.stop();
+  }, [celebrating, clock, still]);
 
   return (
     <motion.div className="absolute inset-0" style={{ x: still ? '0%' : x }}>

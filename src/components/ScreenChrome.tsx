@@ -1,3 +1,4 @@
+import { MusicToggle } from './BackgroundMusic';
 import React from 'react';
 
 interface PhoneStatusBarProps {
@@ -43,38 +44,18 @@ export const PhoneHomeIndicator: React.FC<PhoneHomeIndicatorProps> = ({
   </div>
 );
 
-interface ActProgressFooterProps {
-  activeStep: 1 | 2 | 3 | 4 | 5 | 6 | 7;
-  label: string;
-  hint?: string;
-  inactiveDotClass: string;
-  textClass: string;
-  labelClass?: string;
-}
-
-export const ActProgressFooter: React.FC<ActProgressFooterProps> = ({
-  activeStep,
-  label,
-  hint,
-  inactiveDotClass,
-  textClass,
-  labelClass = 'text-[#FFF6E5]',
-}) => (
-  <footer className={`act-progress flex items-center justify-between text-[12px] gap-3 flex-wrap ${textClass}`}>
-    <div className="flex items-center gap-[6px]" aria-label={`Chương ${activeStep} trên 7`}>
-      {[1, 2, 3, 4, 5, 6, 7].map((step) => (
-        <span
-          key={step}
-          aria-hidden="true"
-          className={`h-[3px] rounded-full inline-block transition-all ${
-            step === activeStep ? 'w-[22px] bg-[#F4D08A]' : `w-[6px] ${inactiveDotClass}`
-          }`}
-        />
-      ))}
-      <span className={`ml-[8px] font-medium tracking-[0.02em] ${labelClass}`}>{label}</span>
-    </div>
-    {hint ? <div className="text-[#9E9AA8]/80">{hint}</div> : null}
-  </footer>
+export const ActProgress = ({ activeStep }: { activeStep: 1 | 2 | 3 | 4 | 5 }) => (
+  <div className="flex items-center gap-1.5 text-xs font-medium text-[#FFF6E5]" aria-label={`Bước ${activeStep} trên 5`}>
+    {[1, 2, 3, 4, 5].map((step) => (
+      <span
+        key={step}
+        aria-hidden="true"
+        className={`h-[3px] rounded-full ${step === activeStep ? 'w-[22px] bg-[#F4D08A]' : 'w-[6px] bg-white/40'}`}
+      />
+    ))}
+    <span className="ml-2 tabular-nums">{activeStep}/5</span>
+    {activeStep !== 1 && <MusicToggle />}
+  </div>
 );
 
 export function getScreenRootClass({

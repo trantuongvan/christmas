@@ -119,47 +119,35 @@ export const BoyfriendGiftIconSvg: React.FC<{
   const strokeMain = highlight ? '#FFF6E5' : '#D9C7E8';
   const strokeGold = '#F4D08A';
 
-  if (type === 'sneaker') {
-    return (
-      <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
-        <path
-          d="M6 27H34C35.2 27 36 26 36 24.8C36 22.8 34.4 21.8 31.8 21.2L26 19.5L21 12L15 15L11.5 13L7 21C6.2 22.5 6 24.8 6 27Z"
-          stroke={strokeMain}
-          strokeWidth="1.9"
-          strokeLinejoin="round"
-        />
-        <path d="M6 29.5H35.5" stroke={strokeGold} strokeWidth="2" strokeLinecap="round" />
-        <path d="M18 16L21 18.5" stroke={strokeGold} strokeWidth="1.6" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  if (type === 'keyboard') {
-    return (
-      <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
-        <rect
-          x="5"
-          y="12"
-          width="30"
-          height="16"
-          rx="3.5"
-          stroke={strokeMain}
-          strokeWidth="1.9"
-        />
-        <path
-          d="M9.5 17H12.5M15.5 17H18.5M21.5 17H24.5M27.5 17H30.5"
-          stroke={strokeGold}
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <path
-          d="M10 22.5H13M16 22.5H24M27 22.5H30"
-          stroke={strokeMain}
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-      </svg>
-    );
-  }
+  const icons = {
+    wig: (
+      <>
+        <path d="M6 33Q8 28 7 19C6 1 34 1 33 19Q32 28 34 33L26 35L27 19Q22 17 19 12Q17 18 13 20L14 35Z" />
+        <path d="M15 11Q9 18 11 29M24 10Q31 15 30 29" stroke={strokeGold} />
+      </>
+    ),
+    figure: (
+      <>
+        <path d="M11 14L9 9L15 10L18 5L21 9L28 6L27 11L32 12L29 16C29 25 11 25 11 14ZM16 22L11 26L14 28L17 26L16 33H24L23 26L26 28L29 26L24 22" />
+        <path d="M17 15V17M23 15V17M10 35H30" stroke={strokeGold} />
+      </>
+    ),
+    ticket: (
+      <g transform="rotate(-15 20 20)">
+        <path d="M5 10H35V17A3 3 0 0 0 35 23V30H5V23A3 3 0 0 0 5 17Z" />
+        <path d="M26 11V29" strokeDasharray="2 4" />
+        <path d="M16 14L18 18L23 19L19 22L20 26L16 24L12 26L13 22L9 19L14 18Z" stroke={strokeGold} />
+      </g>
+    ),
+    uniqlo: (
+      <>
+        <path d="M8 13H32L34 34H6Z" />
+        <path d="M14 16V11A6 6 0 0 1 26 11V16" stroke={strokeGold} />
+        <path d="M17 19L14 21L15 24L17 23V29H23V23L25 24L26 21L23 19Q20 22 17 19Z" stroke={strokeGold} strokeWidth="1.4" />
+      </>
+    ),
+  };
+
   if (type === 'perfume') {
     return (
       <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
@@ -177,36 +165,10 @@ export const BoyfriendGiftIconSvg: React.FC<{
       </svg>
     );
   }
-  if (type === 'headphone') {
-    return (
-      <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
-        <path
-          d="M8 23V20C8 13.4 13.4 8 20 8C26.6 8 32 13.4 32 20V23"
-          stroke={strokeMain}
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <rect x="6" y="21" width="5.5" height="10" rx="2.5" stroke={strokeGold} strokeWidth="1.8" />
-        <rect
-          x="28.5"
-          y="21"
-          width="5.5"
-          height="10"
-          rx="2.5"
-          stroke={strokeGold}
-          strokeWidth="1.8"
-        />
-      </svg>
-    );
-  }
-  // Watch / Hero preset
   return (
-    <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
-      <path d="M15 5H25L24 11H16L15 5Z" stroke={strokeGold} strokeWidth="1.7" />
-      <path d="M16 29H24L25 35H15L16 29Z" stroke={strokeGold} strokeWidth="1.7" />
-      <circle cx="20" cy="20" r="9.5" stroke={strokeMain} strokeWidth="2" />
-      <circle cx="20" cy="20" r="6.5" stroke={strokeGold} strokeOpacity="0.65" strokeWidth="1.2" />
-      <path d="M20 15.5V20L23 22" stroke={strokeGold} strokeWidth="1.8" strokeLinecap="round" />
+    <svg width={size} height={size} viewBox="0 0 40 40" fill="none" stroke={strokeMain}
+      strokeWidth="1.9" strokeLinejoin="round" strokeLinecap="round">
+      {icons[type]}
     </svg>
   );
 };
@@ -300,63 +262,3 @@ export const CrackedUnboxBoxSvg: React.FC<{
     </svg>
   );
 };
-
-export const MidnightWatchPedestalSvg: React.FC<{ size?: number }> = ({
-  size = 180,
-}) => (
-  <svg width={size} height={size} viewBox="0 0 180 180" fill="none">
-    {/* Open Velvet Watch Case Lid */}
-    <path
-      d="M34 54C34 36 52 24 90 24C128 24 146 36 146 54V104H34V54Z"
-      fill="#1A2233"
-      stroke="#D9A44E"
-      strokeWidth="2"
-    />
-    <path
-      d="M42 56C42 42 56 32 90 32C124 32 138 42 138 56V98H42V56Z"
-      fill="#FAF3E6"
-      fillOpacity="0.06"
-    />
-    {/* Watch Leather Strap */}
-    <path
-      d="M74 36H106L102 68H78L74 36Z"
-      fill="#141926"
-      stroke="#8D6E3E"
-      strokeWidth="1.5"
-    />
-    <path
-      d="M78 112H102L106 140H74L78 112Z"
-      fill="#141926"
-      stroke="#8D6E3E"
-      strokeWidth="1.5"
-    />
-    {/* Watch Bezel & Dial */}
-    <circle cx="90" cy="90" r="34" fill="#0B101C" stroke="#F4D08A" strokeWidth="3.5" />
-    <circle cx="90" cy="90" r="27" fill="#10182B" stroke="#C99B58" strokeWidth="1.2" />
-    {/* Subdials */}
-    <circle cx="80" cy="94" r="6" stroke="#8AB4F8" strokeOpacity="0.6" strokeWidth="1" />
-    <circle cx="100" cy="94" r="6" stroke="#8AB4F8" strokeOpacity="0.6" strokeWidth="1" />
-    <circle cx="90" cy="78" r="5" stroke="#F4D08A" strokeOpacity="0.7" strokeWidth="1" />
-    {/* Watch Hands */}
-    <path d="M90 90V72" stroke="#FFF6E5" strokeWidth="2.2" strokeLinecap="round" />
-    <path d="M90 90L103 97" stroke="#F4D08A" strokeWidth="2" strokeLinecap="round" />
-    <circle cx="90" cy="90" r="2.5" fill="#F4D08A" />
-    {/* Sparkle Glint */}
-    <path
-      d="M122 52L124 58L130 60L124 62L122 68L120 62L114 60L120 58L122 52Z"
-      fill="#FFF2CF"
-    />
-    {/* Case Lower Base */}
-    <rect
-      x="28"
-      y="128"
-      width="124"
-      height="30"
-      rx="8"
-      fill="#261322"
-      stroke="#F4D08A"
-      strokeWidth="1.8"
-    />
-    <rect x="81" y="126" width="18" height="6" rx="2" fill="#F4D08A" />
-  </svg>
-);

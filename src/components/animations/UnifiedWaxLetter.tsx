@@ -1,3 +1,4 @@
+import { useLocalDate } from '../useLocalDate';
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { COUPLE_META, LOVE_LETTER } from '../../config/christmasConfig';
@@ -17,16 +18,7 @@ export interface UnifiedWaxLetterProps {
   staticMode?: boolean;
   onOpenSeal?: () => void;
   onFlightComplete?: () => void;
-  onFoldStageChange?: (label: string) => void;
 }
-
-const FOLD_LABELS: Record<Exclude<OrigamiFoldStep, 'none'>, string> = {
-  'fold-corners': 'Gấp hai góc đầu thư vào sống giữa...',
-  'fold-half': 'Gấp đôi thân thư tạo nếp sống dọc...',
-  'fold-wings': 'Mở hai cánh máy bay cân xứng...',
-  'bank-launch': 'Lấy đà hướng mũi về cây thông 2026...',
-  'fly-away': 'Lá thư đang bay thẳng sang cây thông 2026!',
-};
 
 const WAX_PARTICLES = Array.from({ length: 12 }, (_, idx) => {
   const angle = (idx / 12) * Math.PI * 2;
@@ -46,8 +38,8 @@ export const UnifiedWaxLetter: React.FC<UnifiedWaxLetterProps> = ({
   staticMode = false,
   onOpenSeal,
   onFlightComplete,
-  onFoldStageChange,
 }) => {
+  const { label, iso } = useLocalDate();
   const compact = isMobile;
   const W = compact ? 306 : 432;
   const H = compact ? 352 : 444;
@@ -103,8 +95,6 @@ export const UnifiedWaxLetter: React.FC<UnifiedWaxLetterProps> = ({
 
   const onFlightCompleteRef = useRef(onFlightComplete);
   onFlightCompleteRef.current = onFlightComplete;
-  const onFoldStageChangeRef = useRef(onFoldStageChange);
-  onFoldStageChangeRef.current = onFoldStageChange;
 
   // Drive the physically layered envelope opening sequence
   useEffect(() => {
@@ -149,31 +139,25 @@ export const UnifiedWaxLetter: React.FC<UnifiedWaxLetterProps> = ({
 
     // Brief 0deg settle frame so every 3D hinge interpolates smoothly from flat stationery
     setFoldStep('none');
-    onFoldStageChangeRef.current?.(FOLD_LABELS['fold-corners']);
 
     const t1 = window.setTimeout(() => {
       setFoldStep('fold-corners');
-      onFoldStageChangeRef.current?.(FOLD_LABELS['fold-corners']);
     }, 90);
 
     const t2 = window.setTimeout(() => {
       setFoldStep('fold-half');
-      onFoldStageChangeRef.current?.(FOLD_LABELS['fold-half']);
     }, 980);
 
     const t3 = window.setTimeout(() => {
       setFoldStep('fold-wings');
-      onFoldStageChangeRef.current?.(FOLD_LABELS['fold-wings']);
     }, 1860);
 
     const t4 = window.setTimeout(() => {
       setFoldStep('bank-launch');
-      onFoldStageChangeRef.current?.(FOLD_LABELS['bank-launch']);
     }, 2760);
 
     const t5 = window.setTimeout(() => {
       setFoldStep('fly-away');
-      onFoldStageChangeRef.current?.(FOLD_LABELS['fly-away']);
     }, 3360);
 
     const t6 = window.setTimeout(() => {
@@ -251,9 +235,7 @@ export const UnifiedWaxLetter: React.FC<UnifiedWaxLetterProps> = ({
           <span className="text-[9.5px] sm:text-[10px] uppercase tracking-[0.18em] text-[#8E5B4C] font-bold">
             {LOVE_LETTER.eyebrow}
           </span>
-          <span className="text-[10px] text-[#9E7866] font-medium">
-            {LOVE_LETTER.date}
-          </span>
+          <time dateTime={iso} className="text-[10px] text-[#9E7866] font-medium">{label}</time>
         </div>
 
         <div
@@ -269,9 +251,7 @@ export const UnifiedWaxLetter: React.FC<UnifiedWaxLetterProps> = ({
             compact ? 'text-[10.8px] leading-[1.44]' : 'text-[13.5px] leading-[1.58]'
           }`}
         >
-          <p>{LOVE_LETTER.paragraphs[0]}</p>
-          <p>{LOVE_LETTER.paragraphs[1]}</p>
-          <p>{LOVE_LETTER.paragraphs[2]}</p>
+          {LOVE_LETTER.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
         </div>
       </div>
 
@@ -281,7 +261,7 @@ export const UnifiedWaxLetter: React.FC<UnifiedWaxLetterProps> = ({
             compact ? 'text-[16px]' : 'text-[21px]'
           }`}
         >
-          — {LOVE_LETTER.signature}
+          {LOVE_LETTER.signature}
         </div>
         <span
           aria-hidden
@@ -885,10 +865,6 @@ export const UnifiedWaxLetter: React.FC<UnifiedWaxLetterProps> = ({
         >
           {isSealed && (
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              <div className="text-[10px] tracking-[0.22em] uppercase text-[#FFE8B8]/85 font-semibold mb-[16px] -mt-[10px]">
-                GỬI RIÊNG ANH
-              </div>
-
               <div className="relative flex items-center justify-center">
                 {!staticMode && (
                   <motion.span

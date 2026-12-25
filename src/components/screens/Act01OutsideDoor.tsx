@@ -1,10 +1,12 @@
+import { MusicToggle } from '../BackgroundMusic';
+import { useLocalDate } from '../useLocalDate';
 import React, { useEffect, useRef, useState } from 'react';
 import { COUPLE_META } from '../../config/christmasConfig';
 import { ScreenCommonProps } from '../../types/christmas';
 import { AmbientSnow } from '../AmbientSnow';
 import { ArchedCabinDoorSvg } from '../GiftVisuals';
 import {
-  ActProgressFooter,
+  ActProgress,
   PhoneHomeIndicator,
   PhoneStatusBar,
   getScreenRootClass,
@@ -21,6 +23,7 @@ export const Act01OutsideDoor: React.FC<Act01Props> = ({
   hasPreviewBar = false,
   onNext,
 }) => {
+  const { year, label, iso } = useLocalDate();
   const [holdProgress, setHoldProgress] = useState(0);
   const progressRef = useRef(0);
   const timerRef = useRef<number | null>(null);
@@ -124,19 +127,19 @@ export const Act01OutsideDoor: React.FC<Act01Props> = ({
       <div className="winter-shell relative z-10 mx-auto w-full max-w-[1312px] flex-1">
         <header className="winter-masthead">
           <div className="winter-brand">
-            <span aria-hidden="true" className="winter-emblem">✦</span>
-            <span>{COUPLE_META.brandTitle}</span>
+            <span className="winter-emblem" aria-hidden="true">
+              <img src="/assets/santa-wave.png" alt="" />
+            </span>
+            <span>{COUPLE_META.brandTitle} {year}</span>
           </div>
-          <time dateTime="2026-12-24" className="winter-date">{COUPLE_META.dateBadge}</time>
+          <div className="flex items-center gap-2">
+            <time dateTime={iso} className="winter-date">{label}</time>
+            <MusicToggle />
+          </div>
         </header>
 
         <div className="winter-copy" data-enter={staticMode ? undefined : ''}>
-          <p className="winter-dedication">{COUPLE_META.subtitle}</p>
-          <h1 className="font-serif">
-            Đứng ngoài lạnh rồi kìa,<br />
-            <em>gõ cửa xem em có mở không nhé.</em>
-          </h1>
-          <p className="winter-intro">Trong nhà đã sáng đèn, chỉ chờ anh gõ cửa thôi.</p>
+          <h1 className="font-serif"><span>Merry</span> <em>Christmas</em></h1>
 
           <button
             type="button"
@@ -152,17 +155,13 @@ export const Act01OutsideDoor: React.FC<Act01Props> = ({
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M6 22V7a6 6 0 0 1 12 0v15M3 22h18m-6-9v2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
             </svg>
-            <span>Gõ cửa</span>
+            <span>Let&apos;s go</span>
           </button>
         </div>
 
-        <ActProgressFooter
-          activeStep={1}
-          label="01 / 07 · Ngưỡng cửa đêm đông"
-          inactiveDotClass="bg-[#657998]"
-          textClass="text-[#B8CAE8]"
-          labelClass="text-[#DCE6FA]"
-        />
+        <footer className="act-progress">
+          <ActProgress activeStep={1} />
+        </footer>
       </div>
       {showDeviceChrome && <PhoneHomeIndicator barClass="bg-[#4F6185]" className="mt-2" />}
     </main>

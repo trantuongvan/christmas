@@ -194,7 +194,10 @@
     justify-items: center;
     gap: 0.15rem;
     color: #fff4e3;
-    white-space: nowrap;
+    width: 27%;
+    text-align: center;
+    text-wrap: balance;
+    line-height: 1.15;
     font-size: clamp(0.65rem, 1.35vw, 0.92rem);
     font-weight: 600;
     text-shadow: 0 1px 4px #170b10;
@@ -526,15 +529,19 @@
   }
 
   .winter-emblem {
-    display: grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    border: 1px solid rgb(244 208 138 / 55%);
-    border-radius: 50%;
-    color: var(--accent-gold-bright);
-    font-size: 1rem;
-    letter-spacing: 0;
+    position: relative;
+    width: clamp(3rem, 4.5vw, 4rem);
+    aspect-ratio: 1;
+    filter: drop-shadow(0 3px 5px #0008);
+  }
+
+  .winter-emblem img {
+    position: absolute;
+    width: 167%;
+    max-width: none;
+    left: -25%;
+    top: -6%;
+    clip-path: polygon(12% 0, 74% 0, 74% 34%, 69% 37%, 68% 46%, 61% 52%, 56% 53%, 50% 52%, 43% 48%, 37% 47%, 12% 47%);
   }
 
   .winter-date {
@@ -553,34 +560,31 @@
     animation: winter-enter 750ms var(--ease-out-expo) both;
   }
 
-  .winter-dedication {
-    color: #ead0a4;
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
-    margin-bottom: 1.15rem;
+  .winter-copy h1 {
+    width: fit-content;
+    text-align: center;
+    color: #fff6e5;
+    font-size: clamp(4rem, 7.5vw, 8rem);
+    line-height: 1.08;
+    letter-spacing: -0.045em;
+    margin-bottom: clamp(1.6rem, 4vh, 3rem);
+    filter: drop-shadow(0 3px 12px #080e18);
   }
 
-  .winter-copy h1 {
-    color: #fff6e5;
-    font-size: clamp(2.85rem, 4.25vw, 4.35rem);
-    font-weight: 600;
-    line-height: 1.07;
-    letter-spacing: -0.045em;
-    text-wrap: balance;
+  .winter-copy h1 span {
+    display: block;
+    font: 700 0.88em/1 'Dancing Script', cursive;
+    letter-spacing: -0.02em;
+    transform: rotate(-5deg);
   }
 
   .winter-copy em {
-    color: #f4d08a;
     font-weight: 500;
-  }
-
-  .winter-intro {
-    margin-block: 1.35rem 1.65rem;
-    color: #e0e5ec;
-    font-size: 1rem;
-    line-height: 1.65;
+    padding-inline: 0.08em;
+    color: #f4d08a;
+    background: linear-gradient(172deg, #ffedb7 15%, #fff6dd 35%, #f4c673 68%, #d69645);
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
 
   .winter-knock {
@@ -610,7 +614,7 @@
   }
 
   [data-scene="winter"][data-layout="compact"] .winter-art {
-    height: min(57%, 600px);
+    height: min(64%, 780px);
   }
 
   [data-scene="winter"][data-layout="compact"] .winter-art img {
@@ -638,18 +642,9 @@
     text-align: center;
   }
 
-  [data-scene="winter"][data-layout="compact"] .winter-dedication {
-    margin-bottom: 0.65rem;
-    font-size: 0.68rem;
-  }
-
   [data-scene="winter"][data-layout="compact"] .winter-copy h1 {
-    font-size: clamp(1.95rem, 7.5vw, 2.6rem);
-  }
-
-  [data-scene="winter"][data-layout="compact"] .winter-intro {
-    margin-block: 0.85rem 1.15rem;
-    font-size: 0.91rem;
+    font-size: clamp(3rem, 16vw, 5.5rem);
+    margin-inline: auto;
   }
 
   [data-scene="winter"][data-layout="compact"] .winter-knock {
